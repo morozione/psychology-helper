@@ -1,0 +1,24 @@
+<section id="methodology" style="background:#fbfbf8;color:#1a2420;font-family:Inter, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:56px;font-weight:600">Методика експериментального дослідження</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+<div style="background:#ffffff;border:1px solid #e3e6e4;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:26px;font-weight:600;color:#6b9080">Емулятор</h3>
+<p style="font-size:23px;color:#5c6b63;line-height:1.5">Medium Phone, Android 12 (API 31), x86_64, Google Play image</p>
+</div>
+<div style="background:#ffffff;border:1px solid #e3e6e4;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:26px;font-weight:600;color:#6b9080">Хост-система</h3>
+<p style="font-size:23px;color:#5c6b63;line-height:1.5">Intel Core i7-8550U (4/8 ядер), 16 ГБ ОЗУ, Windows 11</p>
+</div>
+<div style="background:#ffffff;border:1px solid #e3e6e4;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:26px;font-weight:600;color:#6b9080">Час запуску</h3>
+<p style="font-size:23px;color:#5c6b63;line-height:1.5">adb shell am start -W, 5 повторів, метрика TotalTime</p>
+</div>
+<div style="background:#ffffff;border:1px solid #e3e6e4;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:26px;font-weight:600;color:#6b9080">Пам'ять</h3>
+<p style="font-size:23px;color:#5c6b63;line-height:1.5">adb shell dumpsys meminfo, показник PSS</p>
+</div>
+</div>
+<p style="font-size:26px;color:#1a2420;line-height:1.5">Функціональне тестування: послідовне проходження основного сценарію користувача з фіксацією знімків екрана та журналу logcat на кожному кроці.</p>
+<p style="position:absolute;left:128px;bottom:64px;font-size:22px;color:#9aa39d">MindHelper · 11 / 16</p>
+<aside>Усі вимірювання виконані на реальному, зібраному з вихідного коду APK, встановленому на емуляторі - не на симуляції чи мок-даних.</aside>
+</section>

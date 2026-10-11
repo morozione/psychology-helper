@@ -1,0 +1,24 @@
+<section id="defect" style="background:#1a2420;color:#ffffff;font-family:Inter, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:54px;font-weight:600;color:#ffffff">Виявлено, проаналізовано, усунуто: PERMISSION_DENIED</h2>
+<div style="display:flex;gap:24px">
+<div style="flex:1;background:#2a352f;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:22px;color:#9fb3a7;font-weight:600">1. ВИЯВЛЕННЯ</p>
+<p style="font-size:22px;color:#dfeee4;line-height:1.5">Аварійне завершення головного екрана одразу після реєстрації нового користувача</p>
+</div>
+<div style="flex:1;background:#2a352f;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:22px;color:#9fb3a7;font-weight:600">2. АНАЛІЗ</p>
+<p style="font-size:22px;color:#dfeee4;line-height:1.5">FirebaseFirestoreException: PERMISSION_DENIED; Flow без catch{} - виняток не оброблено</p>
+</div>
+<div style="flex:1;background:#2a352f;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:22px;color:#9fb3a7;font-weight:600">3. УСУНЕННЯ</p>
+<p style="font-size:22px;color:#dfeee4;line-height:1.5">Скориговано правила безпеки Firestore/Storage для users/{uid}/**</p>
+</div>
+<div style="flex:1;background:#6b9080;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:22px;color:#1a2420;font-weight:600">4. ПЕРЕВІРКА</p>
+<p style="font-size:22px;color:#1a2420;line-height:1.5">Повторне тестування: усі сценарії відпрацьовують коректно</p>
+</div>
+</div>
+<p style="font-size:26px;color:#dfeee4;line-height:1.5">Додатково виявлено: вправа «Box Breathing» відтворює часові інтервали «4-7-8» через відсутність параметризації таймера (BreathingExerciseScreenModel).</p>
+<p style="position:absolute;left:128px;bottom:64px;font-size:22px;color:#9fb3a7">MindHelper · 13 / 16</p>
+<aside>Це реальний дефект, знайдений під час ручного функціонального тестування на живому пристрої, а не вигадана демонстрація - саме тому таке тестування є необхідним доповненням до перевірки компільованості коду.</aside>
+</section>

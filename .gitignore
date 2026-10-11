@@ -27,3 +27,5 @@ node_modules/
 iosApp/Pods/
 iosApp/iosApp.xcworkspace/
 iosApp/iosApp/GoogleService-Info.plist
+__pycache__/
+*.pyc
