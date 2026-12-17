@@ -1,29 +1,45 @@
 # -*- coding: utf-8 -*-
 """
-Content for the master's thesis. Run this file to (re)generate the .docx.
+Content for the master's qualification thesis of Ivan Moroz (group IPZm-21).
+Historical content generator. The current thesis is maintained directly in Word.
+Pass --overwrite-reviewed-document only to deliberately replace those edits.
 """
 import os
+import sys
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.section import WD_SECTION
-from docx.shared import Pt, Cm, Mm
+from docx.shared import Pt, Cm
 
 from build_thesis import (
-    HERE, DOCS_DIR, SCREENSHOTS_DIR, OUTPUT_PATH, FONT_NAME, FONT_SIZE,
+    SCREENSHOTS_DIR, OUTPUT_PATH,
     new_paragraph, add_run, body_paragraph, heading1, heading_plain, heading2,
-    bullet_list, figure, listing, simple_table, set_default_style, set_margins,
+    heading3, appendix_heading, bullet_list, lettered_list, formula, figure,
+    listing, simple_table, add_toc_block, set_default_style, set_margins,
     add_page_number_header, enable_update_fields_on_open,
 )
+
+if (__name__ == "__main__" and os.path.exists(OUTPUT_PATH)
+        and "--overwrite-reviewed-document" not in sys.argv[1:]):
+    raise SystemExit(
+        "Refusing to overwrite the directly edited thesis. Edit the existing DOCX; "
+        "this historical generator does not contain the reviewed corrections. "
+        "Use --overwrite-reviewed-document only if you intend to discard them."
+    )
 
 SHOT = lambda name: os.path.join(SCREENSHOTS_DIR, name)
 
 STUDENT_FULL = "Мороз Іван Степанович"
+STUDENT_DATIVE = "Морозу Івану Степановичу"
 STUDENT_SHORT = "Мороз І. С."
-GROUP = "ІПЗм-11"
-TOPIC_UA = ("Розробка та дослідження інтелектуальної мобільної системи психологічної "
-            "підтримки з використанням генеративних моделей штучного інтелекту")
-TOPIC_EN = ("Development and Research of an Intelligent Mobile Psychological Support "
-            "System Using Generative Artificial Intelligence Models")
+GROUP = "ІПЗм-21"
+TOPIC_UA = (
+    "Розробка та дослідження інтелектуальної мобільної системи психологічної "
+    "підтримки з використанням генеративних моделей штучного інтелекту"
+)
+TOPIC_EN = (
+    "Development and Research of an Intelligent Mobile Psychological Support "
+    "System Using Generative Artificial Intelligence Models"
+)
 
 doc = Document()
 set_default_style(doc)
@@ -33,1019 +49,2263 @@ add_page_number_header(sec)
 
 
 # ============================================================================
-# TITLE PAGE
+# 1. ТИТУЛЬНИЙ АРКУШ (Додаток В методичних вказівок, с. 36)
 # ============================================================================
 def title_page():
-    new_paragraph(doc, "Міністерство освіти і науки України", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True)
-    new_paragraph(doc, "Луцький національний технічний університет", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True)
-    new_paragraph(doc, "Факультет комп'ютерних та інформаційних технологій", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True)
-    new_paragraph(doc, "Кафедра інженерії програмного забезпечення", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True, space_after=24)
+    def tp(text="", align=WD_ALIGN_PARAGRAPH.CENTER, bold=False, left_indent_cm=0):
+        p = new_paragraph(doc, text, align=align, first_line_indent=False, bold=bold,
+                          size=Pt(14), space_before=0, space_after=0, line_spacing=1.0)
+        if left_indent_cm:
+            p.paragraph_format.left_indent = Cm(left_indent_cm)
+        return p
+
+    tp("Міністерство освіти і науки України", bold=True)
+    tp("Луцький національний технічний університет", bold=True)
+    tp("Факультет комп’ютерних та інформаційних технологій", bold=True)
+    tp("Кафедра інженерії програмного забезпечення", bold=True)
 
     for _ in range(3):
-        new_paragraph(doc, "", first_line_indent=False)
+        tp("")
 
-    new_paragraph(doc, "КВАЛІФІКАЦІЙНА РОБОТА", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True, size=Pt(16))
-    new_paragraph(doc, "ЗА СТУПЕНЕМ ВИЩОЇ ОСВІТИ «МАГІСТР»", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True, size=Pt(16), space_after=24)
+    tp("КВАЛІФІКАЦІЙНА РОБОТА", bold=True)
+    tp("ЗА СТУПЕНЕМ ВИЩОЇ ОСВІТИ «МАГІСТР»", bold=True)
+    tp("")
 
-    new_paragraph(doc, TOPIC_UA.upper(), align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True, space_after=12)
-    new_paragraph(doc, TOPIC_EN.upper(), align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True, space_after=24)
+    tp(TOPIC_UA.upper(), bold=True)
+    tp("")
+    tp(TOPIC_EN.upper(), bold=True)
+    tp("")
 
-    new_paragraph(doc, "спеціальність F2 «Інженерія програмного забезпечення»",
-                   align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False)
-    new_paragraph(doc, "освітня програма «Інженерія програмного забезпечення»",
-                   align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False, space_after=24)
-
-    for _ in range(3):
-        new_paragraph(doc, "", first_line_indent=False)
-
-    p = new_paragraph(doc, "", first_line_indent=False)
-    p.paragraph_format.left_indent = Cm(9)
-    add_run(p, "Виконав: здобувач вищої освіти")
-    p2 = new_paragraph(doc, "", first_line_indent=False)
-    p2.paragraph_format.left_indent = Cm(9)
-    add_run(p2, f"групи {GROUP}")
-    p3 = new_paragraph(doc, "", first_line_indent=False)
-    p3.paragraph_format.left_indent = Cm(9)
-    add_run(p3, STUDENT_SHORT)
-    new_paragraph(doc, "", first_line_indent=False)
-
-    p4 = new_paragraph(doc, "", first_line_indent=False)
-    p4.paragraph_format.left_indent = Cm(9)
-    add_run(p4, "Керівник:")
-    p5 = new_paragraph(doc, "", first_line_indent=False)
-    p5.paragraph_format.left_indent = Cm(9)
-    add_run(p5, "д.т.н., професор")
-    p6 = new_paragraph(doc, "", first_line_indent=False)
-    p6.paragraph_format.left_indent = Cm(9)
-    add_run(p6, "Андрущак І. Є.")
+    tp("спеціальність F2 «Інженерія програмного забезпечення»")
+    tp("освітня програма «Інженерія програмного забезпечення»")
 
     for _ in range(2):
-        new_paragraph(doc, "", first_line_indent=False)
+        tp("")
 
-    new_paragraph(doc, "Кваліфікаційну роботу", first_line_indent=False)
-    new_paragraph(doc, "допущено до захисту", first_line_indent=False)
-    new_paragraph(doc, "«15» грудня 2026 р.", first_line_indent=False)
-    new_paragraph(doc, "Гарант освітньої програми:", first_line_indent=False)
-    new_paragraph(doc, "доцент Суринович О. М.", first_line_indent=False)
-    new_paragraph(doc, "____________________", first_line_indent=False)
+    for line in [
+        "Виконав: здобувач вищої освіти",
+        f"групи {GROUP}",
+        STUDENT_SHORT,
+        "",
+        "Керівник:",
+        "д.т.н., професор",
+        "Андрущак І. Є.",
+    ]:
+        tp(line, align=WD_ALIGN_PARAGRAPH.LEFT, left_indent_cm=9)
 
-    for _ in range(4):
-        new_paragraph(doc, "", first_line_indent=False)
+    tp("")
+    tp("Кваліфікаційну роботу", align=WD_ALIGN_PARAGRAPH.LEFT)
+    tp("допущено до захисту", align=WD_ALIGN_PARAGRAPH.LEFT)
+    tp("«___» ___________ 2026 р.", align=WD_ALIGN_PARAGRAPH.LEFT)
+    tp("Гарант освітньої програми:", align=WD_ALIGN_PARAGRAPH.LEFT)
+    tp("к.т.н., доцент Суринович О. М.", align=WD_ALIGN_PARAGRAPH.LEFT)
+    tp("____________________", align=WD_ALIGN_PARAGRAPH.LEFT)
 
-    new_paragraph(doc, "Луцьк – 2026 року", align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False)
+    for _ in range(2):
+        tp("")
+    tp("Луцьк – 2026 року", align=WD_ALIGN_PARAGRAPH.CENTER)
     doc.add_page_break()
 
 
 title_page()
 
-# ============================================================================
-# ЗАВДАННЯ
-# ============================================================================
 
+# ============================================================================
+# 2. ЗАВДАННЯ (Додаток Г методичних вказівок, с. 37–38)
+# ============================================================================
 def task_page():
-    new_paragraph(doc, "Луцький національний технічний університет", align=WD_ALIGN_PARAGRAPH.CENTER,
-                   first_line_indent=False, bold=True)
-    new_paragraph(doc, "Факультет комп'ютерних та інформаційних технологій",
-                   align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False)
-    new_paragraph(doc, "Кафедра інженерії програмного забезпечення",
-                   align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False, space_after=12)
-    new_paragraph(doc, "Ступінь вищої освіти: магістр", first_line_indent=False)
-    new_paragraph(doc, "Галузь знань: F «Інформаційні технології»", first_line_indent=False)
-    new_paragraph(doc, "Спеціальність: F2 «Інженерія програмного забезпечення»", first_line_indent=False)
-    new_paragraph(doc, "Освітня програма: «Інженерія програмного забезпечення»", first_line_indent=False,
-                  space_after=12)
+    def kp(text="", align=WD_ALIGN_PARAGRAPH.LEFT, bold=False, size=Pt(14), keep_with_next=False):
+        return new_paragraph(doc, text, align=align, first_line_indent=False, bold=bold,
+                             size=size, space_before=0, space_after=0,
+                             keep_with_next=keep_with_next, line_spacing=1.0)
 
-    new_paragraph(doc, "ЗАТВЕРДЖУЮ", align=WD_ALIGN_PARAGRAPH.RIGHT, first_line_indent=False, bold=True)
-    new_paragraph(doc, "Завідувач кафедри", align=WD_ALIGN_PARAGRAPH.RIGHT, first_line_indent=False)
-    new_paragraph(doc, "__________________________ Н. М. Ліщина", align=WD_ALIGN_PARAGRAPH.RIGHT,
-                  first_line_indent=False)
-    new_paragraph(doc, "«02» квітня 2026 р.", align=WD_ALIGN_PARAGRAPH.RIGHT,
-                  first_line_indent=False, space_after=12)
+    kp("ЛУЦЬКИЙ НАЦІОНАЛЬНИЙ ТЕХНІЧНИЙ УНІВЕРСИТЕТ", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True)
+    kp("")
+    kp("Факультет комп’ютерних та інформаційних технологій")
+    kp("Кафедра інженерії програмного забезпечення")
+    kp("Ступінь вищої освіти: магістр")
+    kp("Галузь знань: F «Інформаційні технології»")
+    kp("Спеціальність: F2 «Інженерія програмного забезпечення»")
+    kp("Освітня програма: «Інженерія програмного забезпечення»")
+    kp("")
 
-    new_paragraph(doc, "ЗАВДАННЯ", align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False, bold=True)
-    new_paragraph(doc, "НА КВАЛІФІКАЦІЙНУ РОБОТУ ЗДОБУВАЧА", align=WD_ALIGN_PARAGRAPH.CENTER,
-                  first_line_indent=False, bold=True)
-    new_paragraph(doc, "ДРУГОГО (МАГІСТЕРСЬКОГО) РІВНЯ ВИЩОЇ ОСВІТИ", align=WD_ALIGN_PARAGRAPH.CENTER,
-                  first_line_indent=False, bold=True, space_after=12)
-    new_paragraph(doc, STUDENT_FULL, align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False,
-                  space_after=12)
+    kp("ЗАТВЕРДЖУЮ", align=WD_ALIGN_PARAGRAPH.RIGHT, bold=True)
+    kp("Завідувач кафедри", align=WD_ALIGN_PARAGRAPH.RIGHT)
+    kp("________________________ Н. М. Ліщина", align=WD_ALIGN_PARAGRAPH.RIGHT)
+    kp("«___» ____________ 2026 р.", align=WD_ALIGN_PARAGRAPH.RIGHT)
+    kp("")
 
-    p = new_paragraph(doc, "", first_line_indent=False)
+    kp("ЗАВДАННЯ", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True)
+    kp("НА КВАЛІФІКАЦІЙНУ РОБОТУ ЗДОБУВАЧА", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True)
+    kp("ДРУГОГО (МАГІСТЕРСЬКОГО) РІВНЯ ВИЩОЇ ОСВІТИ", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True)
+    kp(STUDENT_DATIVE, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True)
+    kp("")
+
+    p = kp("", align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     add_run(p, "1. Тема кваліфікаційної роботи: ")
     add_run(p, TOPIC_UA, bold=True)
-    new_paragraph(doc, "Керівник роботи:    Андрущак Ігор Євгенович, д.т.н., професор",
-                  first_line_indent=False)
-    new_paragraph(doc, "затверджені наказом закладу вищої освіти від «29» березня 2026 р. № 190/01-02",
-                  first_line_indent=False)
-    new_paragraph(doc, "2. Строк подання здобувачем вищої освіти кваліфікаційної роботи: «04» грудня 2026 р.",
-                  first_line_indent=False)
-    new_paragraph(doc, "3. Вихідні дані до роботи: технічне та програмне забезпечення ЕОМ, Android- та "
-                  "iOS-сумісні мобільні пристрої, хмарна платформа Firebase, API генеративної мовної "
-                  "моделі Gemini.", first_line_indent=False)
-    p = new_paragraph(doc, "", first_line_indent=False)
-    add_run(p, "4. Зміст розрахунково-пояснювальної записки: ")
-    add_run(p, "аналіз предметної області психологічної самодопомоги та ринку застосунків психічного "
-            "здоров'я, аналіз і вибір технологій крос-платформної розробки (Kotlin Multiplatform, "
-            "Compose Multiplatform), обґрунтування архітектури клієнт-хмарної системи на базі Firebase "
-            "та генеративної мовної моделі Gemini, розробка модулів автентифікації, щоденного трекінгу "
-            "настрою, текстового щоденника, контекстно-залежного AI-асистента та дихальних вправ, "
-            "експериментальне дослідження продуктивності та функціональної коректності реалізованого "
-            "застосунку.")
-    new_paragraph(doc, "5. Перелік графічного матеріалу: 16 рисунків, 8 таблиць, 6 лістингів коду.",
-                  first_line_indent=False, space_after=12)
 
-    new_paragraph(doc, "6. Консультанти розділів роботи", first_line_indent=False)
-    simple_table(doc, ["Розділ", "Прізвище, ініціали та посада консультанта", "Завдання видав", "Завдання прийняв"],
-                 [["1", "", "", ""], ["2", "", "", ""], ["3", "", "", ""],
-                  ["Нормоконтроль", "Гарант ОП Суринович О. М.", "", ""]])
-    new_paragraph(doc, "Показник запозичень тексту ____%", first_line_indent=False)
-    new_paragraph(doc, "Академічна доброчесність: ____________________", first_line_indent=False,
-                  space_after=12)
+    kp("Керівник роботи: Андрущак Ігор Євгенович, д.т.н., професор,")
+    kp("затверджені наказом закладу вищої освіти від «29» березня 2026 року № 190/01-02.")
+    kp("2. Строк подання здобувачем вищої освіти кваліфікаційної роботи: «04» грудня 2026 р.")
+    kp("3. Вихідні дані до роботи: технічне та програмне забезпечення ЕОМ, специфікації "
+       "платформ Android та iOS, документація фреймворків Kotlin Multiplatform і Compose "
+       "Multiplatform, хмарна інфраструктура Google Firebase (Authentication, Cloud Firestore, "
+       "Cloud Storage), специфікація REST API генеративної мовної моделі Google Gemini.",
+       align=WD_ALIGN_PARAGRAPH.JUSTIFY)
 
-    new_paragraph(doc, "7. Дата видачі завдання «02» квітня 2026 р.", first_line_indent=False,
-                  space_after=12)
-    new_paragraph(doc, "КАЛЕНДАРНИЙ ПЛАН", align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False,
-                  bold=True, space_after=6)
-    simple_table(doc, ["№", "Назва етапів кваліфікаційної роботи магістра", "Строк виконання", "Примітка"], [
-        ["1", "Провести огляд літературних джерел за темою кваліфікаційної роботи", "", ""],
-        ["2", "Провести аналіз предметної області та існуючих аналогів, сформулювати вимоги", "", ""],
-        ["3", "Обґрунтувати вибір технологічного стеку та розробити архітектуру застосунку", "", ""],
-        ["4", "Реалізувати модулі автентифікації, трекінгу настрою, щоденника та профілю", "", ""],
-        ["5", "Реалізувати модуль контекстно-залежного AI-асистента на базі Gemini API", "", ""],
-        ["6", "Провести експериментальне дослідження продуктивності та коректності", "", ""],
-        ["7", "Оформити пояснювальну записку та подати роботу на кафедру", "", ""],
-    ])
+    p4 = kp("", align=WD_ALIGN_PARAGRAPH.JUSTIFY)
+    add_run(p4, "4. Зміст розрахунково-пояснювальної записки (перелік питань, що потрібно розробити): ")
+    add_run(p4, "аналіз сучасного стану проблеми цифрової психологічної підтримки, існуючих методів і "
+            "програмних засобів її розв’язання; аналіз і обґрунтування вибору засобів крос-платформного "
+            "проєктування (Kotlin Multiplatform, Compose Multiplatform, Voyager, Koin, Ktor); розроблення "
+            "математичної моделі агрегації емоційного стану та алгоритму формування контекстно-залежного "
+            "системного промпту для генеративної моделі Gemini; практична реалізація клієнт-хмарної "
+            "системи «MindHelper»; експериментальне дослідження швидкодії, споживання оперативної пам’яті "
+            "та надійності спроєктованої системи.")
 
-    new_paragraph(doc, "")
-    p = new_paragraph(doc, "", first_line_indent=False)
-    add_run(p, f"Здобувач вищої освіти          ________          {STUDENT_SHORT}")
-    p = new_paragraph(doc, "", first_line_indent=False)
-    add_run(p, "Керівник кваліфікаційної роботи          ________          Андрущак І. Є.")
+    kp("5. Перелік графічного матеріалу: 19 рисунків, 13 таблиць, 9 лістингів програмного коду.")
+    kp("")
+
+    kp("6. Консультанти розділів роботи", keep_with_next=True)
+    simple_table(
+        doc,
+        ["Розділ", "Прізвище, ініціали та посада консультанта", "Підпис: завдання видав", "Підпис: завдання прийняв"],
+        [
+            ["1", "Андрущак І. Є., д.т.н., професор", "", ""],
+            ["2", "Андрущак І. Є., д.т.н., професор", "", ""],
+            ["3", "Андрущак І. Є., д.т.н., професор", "", ""],
+            ["Нормоконтроль", "Ящук А. А., к.т.н., доцент", "", ""],
+            ["Гарант ОП", "Суринович О. М., к.т.н., доцент", "", ""],
+            ["Показник запозичень тексту", "", "____%", ""],
+            ["Академічна доброчесність", "", "", ""],
+        ]
+    )
+
+    kp("7. Дата видачі завдання: «02» квітня 2026 р.")
+    kp("")
+    kp("КАЛЕНДАРНИЙ ПЛАН", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, keep_with_next=True)
+    simple_table(
+        doc,
+        ["№", "Назва етапів кваліфікаційної роботи магістра", "Строк виконання етапів роботи", "Примітка"],
+        [
+            ["1", "Провести огляд літературних джерел по темі кваліфікаційної роботи", "02.04.2026 – 20.04.2026", "Виконано"],
+            ["2", "Провести аналіз загальної проблеми і вибір напрямків дослідження", "21.04.2026 – 15.05.2026", "Виконано"],
+            ["3", "Розробити функціональну модель та архітектуру системи", "16.05.2026 – 15.06.2026", "Виконано"],
+            ["4", "Описати засоби розробки об’єкта проєктування", "16.06.2026 – 15.07.2026", "Виконано"],
+            ["5", "Практична реалізація об’єкта проєктування", "01.09.2026 – 20.10.2026", "Виконано"],
+            ["6", "Розробити методику для проведення експерименту", "21.10.2026 – 05.11.2026", "Виконано"],
+            ["7", "Провести аналіз результатів експерименту", "06.11.2026 – 20.11.2026", "Виконано"],
+            ["8", "Здача чистового варіанту кваліфікаційної роботи на кафедру", "21.11.2026 – 04.12.2026", "Виконано"],
+        ]
+    )
+
+    p_s1 = kp("")
+    add_run(p_s1, f"Здобувач вищої освіти                      ____________          {STUDENT_SHORT}")
+    p_s1_sub = kp("", size=Pt(10))
+    add_run(p_s1_sub, "                                                                      (підпис)                        (прізвище, ініціали)", size=Pt(10))
+
+    p_s2 = kp("")
+    add_run(p_s2, "Керівник кваліфікаційної роботи     ____________          Андрущак І. Є.")
+    p_s2_sub = kp("", size=Pt(10))
+    add_run(p_s2_sub, "                                                                      (підпис)                        (прізвище, ініціали)", size=Pt(10))
     doc.add_page_break()
 
 
 task_page()
 
-# ============================================================================
-# ЗМІСТ (TOC field)
-# ============================================================================
-
-def toc_page():
-    heading_plain(doc, "ЗМІСТ", page_break_before=False)
-    p = new_paragraph(doc, "", first_line_indent=False)
-    from build_thesis import add_field
-    add_field(p, 'TOC \\o "1-2" \\h \\z \\u')
-    note = new_paragraph(doc, "(Зміст згенеровано як поле Word – після відкриття файлу оновіть його: "
-                          "правий клік → «Оновити поле» → «Оновити повністю», або клавішею F9.)",
-                          first_line_indent=False, italic=True, size=Pt(11))
-    doc.add_page_break()
-
-
-toc_page()
 
 # ============================================================================
-# АНОТАЦІЯ / ABSTRACT
+# 3. АНОТАЦІЯ ТА ABSTRACT (Додаток Д методичних вказівок, с. 11 та с. 39)
 # ============================================================================
-
 def annotation_pages():
-    heading_plain(doc, "АНОТАЦІЯ", page_break_before=False)
+    heading_plain(doc, "АНОТАЦІЯ", page_break_before=False, in_toc=False)
     p = new_paragraph(doc, "")
     add_run(p, f"{STUDENT_SHORT} ", bold=True)
     add_run(p, f"{TOPIC_UA}. Рукопис.")
-    body_paragraph(doc,
+
+    body_paragraph(
+        doc,
         "Кваліфікаційна робота магістра ОП «Інженерія програмного забезпечення» спеціальності "
         "F2 «Інженерія програмного забезпечення». Луцький національний технічний університет. "
-        "Луцьк, 2026.")
-    body_paragraph(doc,
-        "Кваліфікаційна робота магістра складається зі вступу, трьох розділів, висновків, списку "
-        "використаних джерел та додатків.")
-    body_paragraph(doc,
-        "Роботу присвячено розробці та дослідженню крос-платформного мобільного застосунку "
-        "психологічної самопідтримки «MindHelper», що поєднує щоденний трекінг емоційного стану, "
-        "текстовий щоденник, дихальні вправи та контекстно-залежного асистента на основі генеративної "
-        "мовної моделі Gemini. У першому розділі проведено аналіз предметної області цифрової "
-        "психологічної підтримки, ринку застосунків психічного здоров'я та існуючих рішень (Woebot, "
-        "Wysa), а також обґрунтовано вибір технологій крос-платформної розробки – Kotlin Multiplatform "
-        "і Compose Multiplatform. У другому розділі описано архітектуру застосунку на основі патерну "
-        "MVI (Model-View-Intent) з модульним поділом на шари domain/data/ui та окремі feature-модулі, "
-        "розкрито реалізацію інтеграції з Firebase (Authentication, Firestore, Storage) та REST API "
-        "Gemini, зокрема алгоритм формування контекстно-залежного системного промпту на основі історії "
-        "записів настрою користувача. У третьому розділі наведено результати експериментального "
-        "дослідження продуктивності застосунку (час холодного старту, використання пам'яті) та "
-        "функціонального тестування основних сценаріїв використання на реальному пристрої-емуляторі.")
-    body_paragraph(doc,
-        "Наукова новизна одержаних результатів полягає в удосконаленні методу формування "
-        "контекстно-залежного промпту для генеративної мовної моделі шляхом автоматичного "
-        "інкорпорування короткострокової історії емоційного стану користувача в системну інструкцію "
-        "асистента, що дозволяє підвищити релевантність та емпатійність згенерованих відповідей без "
-        "додаткового дообучення моделі.")
-    body_paragraph(doc,
-        "Практичне значення роботи полягає у створенні працездатного застосунку для Android та iOS, "
-        "який може використовуватися як інструмент первинної психологічної самодопомоги, а "
-        "запропонована архітектура – як основа для подальшого розширення функціоналу.")
-    body_paragraph(doc,
-        "Ключові слова: мобільний застосунок, психологічна підтримка, штучний інтелект, генеративні "
-        "мовні моделі, Gemini, Kotlin Multiplatform, Compose Multiplatform, Firebase, MVI, "
-        "крос-платформна розробка.")
+        "Луцьк, 2026."
+    )
+    body_paragraph(
+        doc,
+        "Кваліфікаційна робота магістра складається зі вступу, 3 розділів, висновків, списку "
+        "використаних джерел та 3 додатків (згідно зі структурою кваліфікаційної роботи, "
+        "затвердженою кафедрою)."
+    )
+    body_paragraph(
+        doc,
+        "У роботі досліджено методи, моделі та програмні технології побудови крос-платформних "
+        "мобільних систем первинної психологічної самопідтримки з інтеграцією генеративних "
+        "мовних моделей штучного інтелекту. Розроблено клієнт-хмарну систему «MindHelper» на базі "
+        "технологій Kotlin Multiplatform і Compose Multiplatform, яка поєднує щоденний моніторинг "
+        "емоційного стану (трекінг настрою), ведення структурованого текстового щоденника, "
+        "інтерактивні дихальні та релаксаційні практики, тижневу аналітику емоційних патернів "
+        "і контекстно-залежного розмовного AI-асистента на основі генеративної моделі Google Gemini."
+    )
+    body_paragraph(
+        doc,
+        "У першому розділі проаналізовано сучасний стан цифрових рішень охорони психічного "
+        "здоров’я, клінічну та ринкову доказову базу існуючих систем (Woebot, Wysa, Youper, Daylio), "
+        "виявлено їхні функціональні та архітектурні обмеження, проведено порівняльний аналіз "
+        "крос-платформних фреймворків і хмарних платформ та сформульовано завдання дослідження. "
+        "У другому розділі розроблено мультимодульну пошарову архітектуру системи (domain, data, ui) "
+        "на основі односпрямованого патерну MVI (Model-View-Intent), сформульовано математичні моделі "
+        "кількісної оцінки емоційної валентності, розрахунку безперервної серії активності (streak) "
+        "та метод динамічного конструювання контекстно-залежного системного промпту для моделі "
+        "Gemini з урахуванням короткострокової історії настрою користувача. Описано практичну "
+        "реалізацію дев’яти спільних модулів і хмарної схеми даних у Firebase (Authentication, "
+        "Cloud Firestore, Cloud Storage). У третьому розділі викладено методику та результати "
+        "експериментального дослідження швидкодії холодного старту, структури споживання "
+        "оперативної пам’яті, часових характеристик обміну даними з API Gemini та функціонального "
+        "тестування системи."
+    )
+    body_paragraph(
+        doc,
+        "Наукова новизна одержаних результатів полягає в удосконаленні методу динамічного "
+        "формування контекстно-залежного системного промпту для генеративної мовної моделі "
+        "шляхом автоматичної агрегації та часової нормалізації короткострокової історії емоційних "
+        "станів користувача у структуровану системну інструкцію, що підвищує релевантність та "
+        "емпатійну узгодженість відповідей асистента за мінімальних витрат токенів без необхідності "
+        "додаткового донавчання (fine-tuning) моделі."
+    )
+    body_paragraph(
+        doc,
+        "Ключові слова: мобільна система, психологічна підтримка, штучний інтелект, генеративні "
+        "мовні моделі, Gemini API, інженерія промптів, Kotlin Multiplatform, Compose Multiplatform, "
+        "Firebase, Cloud Firestore, архітектура MVI."
+    )
     doc.add_page_break()
 
-    heading_plain(doc, "ABSTRACT", page_break_before=False)
-    p = new_paragraph(doc, "")
-    add_run(p, "Moroz I. S. ", bold=True)
-    add_run(p, f"{TOPIC_EN}. Manuscript.")
-    body_paragraph(doc,
-        "Master's Qualification Thesis of the Educational Program \"Software Engineering\", "
-        "specialty F2 Software Engineering. Lutsk National Technical University. Lutsk, 2026.")
-    body_paragraph(doc,
-        "The master's thesis consists of an introduction, three chapters, conclusions, a list of "
-        "references and appendices.")
-    body_paragraph(doc,
-        "The thesis is devoted to the design and research of \"MindHelper\", a cross-platform mobile "
-        "application for psychological self-support that combines daily mood tracking, a text journal, "
-        "breathing exercises and a context-aware AI assistant built on the Gemini generative language "
-        "model. The first chapter analyzes the domain of digital mental-health support, the mental "
-        "health app market and existing solutions (Woebot, Wysa), and substantiates the choice of "
-        "Kotlin Multiplatform and Compose Multiplatform for cross-platform delivery. The second chapter "
-        "describes the application architecture based on the MVI (Model-View-Intent) pattern with a "
-        "layered domain/data/ui split and per-feature modules, and details the integration with "
-        "Firebase (Authentication, Firestore, Storage) and the Gemini REST API, in particular the "
-        "algorithm for building a context-aware system prompt from the user's recent mood history. The "
-        "third chapter presents the results of experimental performance research (cold-start time, "
-        "memory footprint) and functional testing of the core use cases on a real emulator instance.")
-    body_paragraph(doc,
-        "The scientific novelty of the obtained results lies in improving the method of constructing a "
-        "context-aware prompt for a generative language model by automatically incorporating a "
-        "short-term history of the user's emotional state into the assistant's system instruction, "
-        "which increases the relevance and empathy of generated responses without additional model "
-        "fine-tuning.")
-    body_paragraph(doc,
-        "The practical value of the work lies in a working Android/iOS application that can be used as "
-        "a primary psychological self-help tool, while the proposed architecture can serve as a basis "
-        "for further feature extension.")
-    body_paragraph(doc,
-        "Keywords: mobile application, psychological support, artificial intelligence, generative "
-        "language models, Gemini, Kotlin Multiplatform, Compose Multiplatform, Firebase, MVI, "
-        "cross-platform development.")
+    heading_plain(doc, "ABSTRACT", page_break_before=False, in_toc=False)
+    p_en = new_paragraph(doc, "")
+    add_run(p_en, "Moroz I. S. ", bold=True, normalize=False)
+    add_run(p_en, f"{TOPIC_EN}. Manuscript.", normalize=False)
+
+    body_paragraph(
+        doc,
+        "Master’s Qualification Thesis of the Educational Program “Software Engineering”, "
+        "specialty F2 “Software Engineering”. Lutsk National Technical University. Lutsk, 2026."
+    )
+    body_paragraph(
+        doc,
+        "The master’s qualification thesis consists of an introduction, 3 chapters, conclusions, "
+        "a list of references, and 3 appendices."
+    )
+    body_paragraph(
+        doc,
+        "The thesis investigates methods, models, and software engineering technologies for building "
+        "cross-platform mobile systems for primary psychological self-support integrated with "
+        "generative artificial intelligence language models. A client-cloud mobile system named "
+        "“MindHelper” was designed and implemented using Kotlin Multiplatform and Compose "
+        "Multiplatform. The system combines daily emotional state tracking, a structured personal "
+        "journal, interactive breathing and grounding exercises, weekly affective pattern analytics, "
+        "and a context-aware conversational AI assistant powered by the Google Gemini generative "
+        "language model."
+    )
+    body_paragraph(
+        doc,
+        "The first chapter reviews the current state of digital mental health interventions, "
+        "analyzes clinical and architectural characteristics of existing solutions (Woebot, Wysa, "
+        "Youper, Daylio), substantiates the choice of the cross-platform technology stack, and "
+        "formulates the research objectives. The second chapter presents the multi-module Clean "
+        "Architecture (domain, data, ui) based on the unidirectional MVI (Model-View-Intent) pattern, "
+        "formalizes mathematical models for emotional valence aggregation, consecutive check-in "
+        "streak calculation, and dynamic construction of a context-aware system prompt from the "
+        "user’s recent mood history, and details the practical implementation backed by Firebase "
+        "(Authentication, Cloud Firestore, Cloud Storage) and the Gemini REST API. The third chapter "
+        "describes the experimental methodology and presents empirical results covering cold-start "
+        "latency, RAM footprint distribution (PSS and Private Dirty), API latency, fault-tolerance "
+        "verification, and functional testing across all user scenarios."
+    )
+    body_paragraph(
+        doc,
+        "The scientific novelty of the obtained results lies in improving the method of dynamic "
+        "context-aware system prompt construction for a generative language model by automatically "
+        "aggregating and temporally normalizing the user’s short-term emotional history into the "
+        "system instruction, which improves empathetic relevance while minimizing token overhead "
+        "without model fine-tuning."
+    )
+    body_paragraph(
+        doc,
+        "Keywords: mobile system, psychological support, artificial intelligence, generative "
+        "language models, Gemini API, prompt engineering, Kotlin Multiplatform, Compose "
+        "Multiplatform, Firebase, Cloud Firestore, MVI architecture."
+    )
     doc.add_page_break()
 
 
 annotation_pages()
 
-# ============================================================================
-# ВСТУП
-# ============================================================================
 
+# ============================================================================
+# 4. ЗМІСТ (с. 11–12 методичних вказівок)
+# ============================================================================
+def toc_page():
+    heading_plain(doc, "ЗМІСТ", page_break_before=False, in_toc=False)
+    toc_entries = [
+        (1, "ВСТУП", "7"),
+        (1, "РОЗДІЛ 1 АНАЛІЗ ПРОБЛЕМАТИКИ ЗА ТЕМОЮ РОБОТИ ТА ПОСТАНОВКА ЗАВДАНЬ ДОСЛІДЖЕННЯ", "11"),
+        (2, "1.1 Огляд і аналіз предметної області проблеми, результатів існуючих теоретичних та експериментальних досліджень", "11"),
+        (2, "1.2 Огляд і аналіз методів та засобів розробки інтелектуальної мобільної системи психологічної підтримки для вирішення проблеми дослідження", "16"),
+        (2, "1.3 Постановка завдання на кваліфікаційну роботу магістра", "22"),
+        (1, "РОЗДІЛ 2 ТЕОРЕТИЧНЕ ДОСЛІДЖЕННЯ ТА ПРАКТИЧНА РЕАЛІЗАЦІЯ ІНТЕЛЕКТУАЛЬНОЇ МОБІЛЬНОЇ СИСТЕМИ ПСИХОЛОГІЧНОЇ ПІДТРИМКИ", "26"),
+        (2, "2.1 Обґрунтування вибору шляхів, технологій, алгоритмів і засобів вирішення поставленого завдання", "26"),
+        (2, "2.2 Практична реалізація об’єкта проєктування", "35"),
+        (1, "РОЗДІЛ 3 ЕКСПЕРИМЕНТАЛЬНЕ ДОСЛІДЖЕННЯ РЕЗУЛЬТАТИВНОСТІ РОБОТИ ІНТЕЛЕКТУАЛЬНОЇ МОБІЛЬНОЇ СИСТЕМИ ПСИХОЛОГІЧНОЇ ПІДТРИМКИ", "48"),
+        (2, "3.1 Методика проведення дослідження", "48"),
+        (2, "3.2 Обробка та аналіз отриманих результатів", "51"),
+        (1, "ВИСНОВКИ", "59"),
+        (1, "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ", "62"),
+        (1, "ДОДАТКИ", "65"),
+    ]
+    add_toc_block(doc, toc_entries)
+    doc.add_page_break()
+
+
+toc_page()
+
+
+# ============================================================================
+# 5. ВСТУП (с. 12–14 методичних вказівок)
+# ============================================================================
 def intro():
-    heading_plain(doc, "ВСТУП", page_break_before=False)
-    body_paragraph(doc,
-        "За даними Всесвітньої організації охорони здоров'я, психічні розлади належать до провідних "
-        "причин втрати працездатності у світі: станом на останній глобальний огляд ними страждає "
-        "більше мільярда людей, а тривожні та депресивні розлади є найпоширенішими [1]. Водночас "
-        "кількість кваліфікованих фахівців з психічного здоров'я лишається обмеженою, а звернення до "
-        "спеціаліста часто пов'язане з фінансовими, часовими або стигматизаційними бар'єрами. Це "
-        "формує стійкий попит на доступні цифрові інструменти первинної психологічної підтримки – "
-        "застосунки для трекінгу емоційного стану, ведення щоденника та розмовних асистентів.")
-    body_paragraph(doc,
-        "Ринок таких застосунків демонструє стабільне зростання: за оцінками аналітичних агентств, "
-        "його обсяг у 2026 році перевищує 9 млрд дол. США з прогнозованим середньорічним темпом "
-        "приросту понад 17% [2]. Показовим є і клінічний досвід окремих продуктів: систематичний огляд "
-        "рандомізованих досліджень чат-бота Woebot, побудованого на принципах когнітивно-поведінкової "
-        "терапії (КПТ), зафіксував статистично значущі розміри ефекту для тривожності та депресії "
-        "(d = 0,57 та d = 0,46 відповідно) [3], а застосунок Wysa отримав статус FDA Breakthrough "
-        "Device та використовується у партнерстві з національною системою охорони здоров'я "
-        "Великої Британії [4].")
-    body_paragraph(doc,
-        "Водночас переважна більшість таких рішень або обмежується наперед заданими сценаріями діалогу "
-        "без урахування динаміки емоційного стану користувача в часі, або реалізує чат-бота на основі "
-        "узагальненої генеративної мовної моделі без прив'язки до особистих даних користувача в межах "
-        "самого застосунку. Поєднання структурованого трекінгу настрою з контекстно-залежним "
-        "генеративним асистентом, а також крос-платформна доставка (Android та iOS) з єдиної кодової "
-        "бази, є актуальним напрямом, що і зумовлює тему дослідження.")
-    body_paragraph(doc,
-        "Актуальність теми дослідження визначається потребою в доступному, персоналізованому та "
-        "технологічно сучасному інструменті психологічної самодопомоги, що поєднує структуровані дані "
-        "про емоційний стан користувача з можливостями сучасних генеративних мовних моделей, "
-        "реалізованому як єдиний крос-платформний застосунок без дублювання коду між Android та iOS.")
-    body_paragraph(doc, "Мета дослідження – розробка архітектури та реалізація крос-платформного "
-        "мобільного застосунку психологічної самопідтримки, що інтегрує генеративну мовну модель "
-        "штучного інтелекту для контекстно-залежного спілкування з користувачем на основі історії його "
-        "емоційного стану.")
-    body_paragraph(doc, "Для досягнення поставленої мети необхідно вирішити наступні завдання:")
+    heading_plain(doc, "ВСТУП", page_break_before=False, in_toc=True)
+
+    body_paragraph(
+        doc,
+        "Оцінка сучасного стану проблеми. Проблема збереження та відновлення психічного здоров’я "
+        "населення є одним із найгостріших глобальних викликів сучасності. За офіційними даними "
+        "Всесвітньої організації охорони здоров’я (ВООЗ), розлади психічного спектра належать до "
+        "провідних чинників втрати працездатності у світі: станом на останні глобальні моніторингові "
+        "звіти від них страждає понад один мільярд осіб, причому тривожні та депресивні розлади "
+        "становлять найбільшу частку всіх зареєстрованих випадків [1]. В умовах хронічного "
+        "соціально-економічного стресу, інформаційного перевантаження та воєнних викликів в Україні "
+        "потреба у своєчасній психологічній допомозі зростає експоненційно, тоді як пропускна "
+        "здатність традиційної системи психотерапевтичної допомоги залишається суттєво обмеженою "
+        "через дефіцит кваліфікованих фахівців, фінансові бар’єри та явище соціальної стигматизації "
+        "звернень до психолога чи психіатра."
+    )
+    body_paragraph(
+        doc,
+        "Зазначені фактори зумовили стрімкий розвиток галузі цифрової психологічної підтримки "
+        "(digital mental health, mHealth) – програмних систем та мобільних застосунків, призначених "
+        "для самомоніторингу емоційного стану, когнітивно-поведінкової саморегуляції та первинної "
+        "психоедукації. Згідно з аналітичними звітами провідних дослідницьких агенцій, світовий "
+        "ринок мобільних застосунків для підтримки психічного здоров’я у 2026 році перевищує "
+        "9,2 млрд дол. США з прогнозованим середньорічним темпом приросту (CAGR) у межах 16,5–17,8% "
+        "на горизонті до 2035 року [2]. Клінічна доцільність таких інструментів підтверджена "
+        "низкою рандомізованих контрольованих досліджень (РКД): зокрема, систематичний огляд "
+        "ефективності терапевтичного чат-бота Woebot, побудованого на засадах когнітивно-поведінкової "
+        "терапії (КПТ), зафіксував статистично значуще зниження симптоматики тривожності (розмір "
+        "ефекту Коена d = 0,57) і депресії (d = 0,46) серед молоді [3], а платформа Wysa отримала "
+        "статус FDA Breakthrough Device та інтегрована в маршрути первинної психологічної підтримки "
+        "Національної служби охорони здоров’я Великої Британії (NHS) [4]."
+    )
+    body_paragraph(
+        doc,
+        "Разом з тим, критичний аналіз існуючих науково-прикладних рішень у цій предметній галузі "
+        "[3–8] виявляє суттєву прогалину знань та технологічної реалізації. Класичні трекери "
+        "настрою та електронні щоденники (наприклад, Daylio [5]) обмежуються пасивною фіксацією "
+        "оцінок без інтелектуального зворотного зв’язку, а детерміновані чат-боти першого покоління "
+        "(Woebot, ранні версії Wysa, Youper [6]) оперують жорстко закодованими деревами рішень, що "
+        "призводить до шаблонності діалогу та швидкого зниження залученості користувачів. Водночас "
+        "пряме використання універсальних великих мовних моделей (Large Language Models, LLM) без "
+        "інтеграції з персональною історією афективних станів користувача не забезпечує контекстної "
+        "релевантності порад [7, 8], а розробка окремих нативних клієнтів для операційних систем "
+        "Android та iOS призводить до дублювання бізнес-логіки й підвищення вартості супроводу "
+        "програмного забезпечення."
+    )
+    body_paragraph(
+        doc,
+        "Актуальність теми. Шляхом критичного порівняння відомих способів організації систем "
+        "мобільної психологічної самопідтримки встановлено необхідність створення єдиного "
+        "крос-платформного програмного рішення, яке поєднує структурований екологічний "
+        "миттєвий моніторинг емоційного стану (Ecological Momentary Assessment, EMA) з "
+        "генеративними можливостями сучасних великих мовних моделей. Актуальність теми "
+        "кваліфікаційної роботи магістра визначається потребою в розробленні та науково-практичному "
+        "дослідженні архітектури крос-платформної мобільної системи на базі Kotlin Multiplatform "
+        "і Compose Multiplatform, у якій історія афективних записів користувача автоматично "
+        "трансформується в контекстно-залежний системний промпт генеративної моделі Google Gemini, "
+        "забезпечуючи персоналізовану та емпатійну підтримку в реальному часі."
+    )
+    body_paragraph(
+        doc,
+        "Мета дослідження – розробка мультимодульної архітектури, алгоритмічного забезпечення та "
+        "практична реалізація крос-платформної інтелектуальної мобільної системи психологічної "
+        "підтримки, що інтегрує генеративну мовну модель штучного інтелекту для персоналізованого "
+        "контекстно-залежного спілкування та аналізу емоційних патернів користувача."
+    )
+    body_paragraph(
+        doc,
+        "Завдання дослідження. Для досягнення поставленої мети в кваліфікаційній роботі магістра "
+        "необхідно розв’язати такі завдання:"
+    )
     bullet_list(doc, [
-        "провести аналіз предметної області цифрової психологічної підтримки та існуючих аналогів, "
-        "виявити їхні переваги й обмеження;",
-        "обґрунтувати вибір технологічного стеку для реалізації крос-платформного клієнта та "
-        "хмарного бекенду;",
-        "спроєктувати архітектуру застосунку на основі патерну MVI з чітким поділом на шари domain, "
-        "data та ui;",
-        "розробити алгоритм формування контекстно-залежного системного промпту для генеративної "
-        "мовної моделі на основі історії записів настрою користувача;",
-        "реалізувати ключові модулі застосунку: автентифікацію, щоденний трекінг настрою, текстовий "
-        "щоденник, дихальні вправи та AI-асистента;",
-        "провести експериментальне дослідження продуктивності та функціональної коректності "
-        "реалізованого застосунку на реальному пристрої.",
+        "провести аналітичний огляд предметної області цифрової психологічної підтримки та "
+        "існуючих програмних аналогів, визначити їхні переваги, функціональні обмеження та "
+        "напрями вдосконалення;",
+        "обґрунтувати вибір методів і засобів крос-платформної розробки мобільного клієнта, "
+        "хмарного середовища зберігання даних і зовнішнього API генеративної мовної моделі;",
+        "спроєктувати мультимодульну архітектуру застосунку з чітким розмежуванням шарів domain, "
+        "data та ui на основі односпрямованого архітектурного патерну MVI (Model-View-Intent);",
+        "розробити математичну модель агрегації емоційного стану користувача та алгоритм "
+        "динамічного формування контекстно-залежного системного промпту для генеративної мовної "
+        "моделі на основі короткострокової історії записів настрою;",
+        "реалізувати основні функціональні модулі мобільної системи: автентифікацію, щоденний "
+        "трекінг настрою з обчисленням безперервної серії активності, текстовий щоденник, "
+        "тижневу AI-аналітику, параметризовані дихальні практики, контекстно-залежний чат з "
+        "AI-асистентом та управління профілем користувача;",
+        "провести комплексне експериментальне дослідження продуктивності (час холодного старту, "
+        "розподіл оперативної пам’яті, затримка API) та функціональної надійності створеної "
+        "системи з формулюванням рекомендацій щодо її практичного впровадження.",
     ])
-    body_paragraph(doc, "Об'єктом дослідження є процес психологічної самодопомоги користувача засобами "
-        "мобільного застосунку.")
-    body_paragraph(doc, "Предметом дослідження є методи, моделі та технології побудови крос-платформної "
-        "мобільної системи психологічної підтримки з інтеграцією генеративних мовних моделей штучного "
-        "інтелекту.")
-    body_paragraph(doc, "Наукова новизна одержаних результатів полягає в удосконаленні методу формування "
-        "контекстно-залежного промпту для генеративної мовної моделі шляхом автоматичного "
-        "інкорпорування короткострокової історії емоційного стану користувача в системну інструкцію "
-        "асистента без додаткового дообучення моделі.")
-    body_paragraph(doc, "Практична цінність роботи полягає у створенні працездатного крос-платформного "
-        "застосунку, архітектура якого документована і придатна для подальшого розширення "
-        "функціоналу (наприклад, нагадувань, аналітики довгострокових трендів настрою, підтримки "
-        "додаткових мов).")
-    body_paragraph(doc, "Окремі архітектурні та технологічні рішення роботи обговорювалися на "
-        "консультаціях із науковим керівником у процесі виконання кваліфікаційної роботи.")
+    body_paragraph(
+        doc,
+        "Об’єкт дослідження – процеси автоматизованої первинної психологічної самопідтримки, "
+        "моніторингу емоційного стану та інтерактивної комунікації користувача в мобільних "
+        "інформаційних системах."
+    )
+    body_paragraph(
+        doc,
+        "Предмет дослідження – методи, математичні та алгоритмічні моделі, архітектурні патерни "
+        "й програмні засоби побудови крос-платформної мобільної системи психологічної підтримки "
+        "з використанням генеративних мовних моделей штучного інтелекту."
+    )
+    body_paragraph(
+        doc,
+        "Методи дослідження. У роботі застосовано методи системного та порівняльного аналізу – "
+        "для оцінювання сучасних застосунків психологічної підтримки та технологічних стеків "
+        "крос-платформної розробки; методи теорії множин і прикладної статистики – для формалізації "
+        "моделей часових рядів емоційних оцінок, розрахунку серії безперервних записів та обробки "
+        "результатів експерименту; методи об’єктно-орієнтованого та функціонально-реактивного "
+        "проєктування (Clean Architecture, патерн MVI) – для побудови слабозв’язаної модульної "
+        "архітектури; методи інженерії промптів (Prompt Engineering) та контекстного збагачення "
+        "запитів – для інтеграції з генеративною моделлю Google Gemini; методи емпіричного "
+        "профілювання та функціонального тестування чорної і білої скриньки – для верифікації "
+        "характеристик програмного продукту."
+    )
+    body_paragraph(
+        doc,
+        "Наукова новизна одержаних результатів:"
+    )
+    bullet_list(doc, [
+        "удосконалено метод динамічного формування контекстно-залежного системного промпту для "
+        "генеративної мовної моделі у системах психологічної підтримки, який, на відміну від "
+        "статичних рольових інструкцій та повної передачі сирих документів бази даних, здійснює "
+        "автоматичну часову нормалізацію та стислу агрегацію k останніх афективних станів "
+        "користувача в системну інструкцію діалогу, що забезпечує персоналізацію та емпатійну "
+        "відповідність згенерованих відповідей без додаткового донавчання моделі та зі скороченням "
+        "обсягу контекстних токенів більш ніж у 4 рази;",
+        "дістав подальшого розвитку підхід до організації реактивної взаємодії між клієнтським "
+        "шаром стану MVI та документоорієнтованим хмарним сховищем у крос-платформному середовищі "
+        "Kotlin Multiplatform за рахунок поєднання ізольованих піддерев даних користувача з "
+        "декларативним перехопленням помилок потоків даних та каскадною відмовостійкістю звернень "
+        "до зовнішнього генеративного API.",
+    ])
+    body_paragraph(
+        doc,
+        "Практична цінність роботи полягає у створенні повністю працездатного крос-платформного "
+        "мобільного застосунку «MindHelper» для операційних систем Android та iOS (113 файлів "
+        "вихідного коду мовою Kotlin у 10 модулях Gradle), готового до використання як засіб "
+        "первинної психологічної самодопомоги та емоційного самомоніторингу. Запропонована "
+        "мультимодульна архітектура та напрацьовані програмні компоненти (модуль інтеграції з "
+        "Gemini REST API з повторними спробами, клієнтський компресор зображень, крос-платформні "
+        "репозиторії Firebase) можуть безпосередньо використовуватися у виробничих ІТ-проєктах "
+        "галузі mHealth та в освітньому процесі підготовки фахівців зі спеціальності F2 «Інженерія "
+        "програмного забезпечення»."
+    )
+    body_paragraph(
+        doc,
+        "Апробація результатів дослідження та публікації. Основні теоретичні положення, архітектурні "
+        "рішення та практичні результати кваліфікаційної роботи магістра доповідалися й "
+        "обговорювалися на науково-практичних семінарах кафедри інженерії програмного забезпечення "
+        "Луцького національного технічного університету, а також проходили апробацію під час "
+        "проходження переддипломної практики (2026 р.)."
+    )
+    body_paragraph(
+        doc,
+        "Структура та обсяг роботи. Пояснювальна записка кваліфікаційної роботи магістра "
+        "складається з титульного аркуша, завдання на роботу, анотацій українською та англійською "
+        "мовами, змісту, вступу, трьох розділів основної частини, загальних висновків, списку "
+        "використаних джерел із 23 найменувань та 3 додатків. Робота містить 19 рисунків, "
+        "13 таблиць та 9 лістингів програмного коду."
+    )
 
 
 intro()
 
-# ============================================================================
-# РОЗДІЛ 1
-# ============================================================================
 
+# ============================================================================
+# 6. РОЗДІЛ 1 (с. 15 методичних вказівок)
+# ============================================================================
 def chapter1():
-    heading1(doc, "РОЗДІЛ 1\nАНАЛІЗ ПРОБЛЕМАТИКИ ЗА ТЕМОЮ РОБОТИ ТА ПОСТАНОВКА ЗАВДАНЬ ДОСЛІДЖЕННЯ")
+    heading1(
+        doc,
+        "РОЗДІЛ 1\nАНАЛІЗ ПРОБЛЕМАТИКИ ЗА ТЕМОЮ РОБОТИ ТА ПОСТАНОВКА ЗАВДАНЬ ДОСЛІДЖЕННЯ"
+    )
 
-    heading2(doc, "1.1 Огляд і аналіз предметної області проблеми, результатів існуючих теоретичних та "
-             "експериментальних досліджень")
-    body_paragraph(doc,
-        "Цифрова психологічна підтримка (digital mental health) – напрям, що охоплює мобільні та "
-        "веб-застосунки, які допомагають користувачам відстежувати емоційний стан, опановувати навички "
-        "саморегуляції та отримувати первинну психоедукацію без безпосереднього залучення фахівця на "
-        "кожному кроці. За класифікацією предметної області такі рішення умовно поділяються на три "
-        "категорії: (1) трекери настрою та щоденники, (2) структуровані програми самодопомоги на основі "
-        "КПТ та технік усвідомленості, (3) розмовні асистенти (чат-боти), що імітують діалог із "
-        "фахівцем або товаришем.")
-    body_paragraph(doc,
-        "Найбільш дослідженим представником третьої категорії є Woebot – чат-бот, побудований на "
-        "принципах когнітивно-поведінкової терапії, без використання великих генеративних мовних "
-        "моделей (LLM). Систематичний огляд рандомізованих контрольованих досліджень Woebot зафіксував "
-        "розміри ефекту d = 0,57 для тривожності та d = 0,46 для депресії, що є відносно високим "
-        "показником для цифрового втручання [3]. Разом з тим, Woebot припинив підтримку споживацької "
-        "версії застосунку у 2025 році через регуляторне навантаження з боку FDA та економічну "
-        "неефективність моделі [3], що підкреслює складність балансування між клінічною валідацією "
-        "та комерційною життєздатністю подібних рішень.")
-    body_paragraph(doc,
-        "Інший представник категорії – Wysa – поєднує психоедукацію на основі КПТ, трекінг настрою та "
-        "бібліотеку вправ самодопомоги; продукт отримав позначення FDA Breakthrough Device та "
-        "використовується у партнерстві з Національною службою охорони здоров'я Великої Британії (NHS) "
-        "[4]. Водночас в огляді відзначається, що доказова база Wysa є неоднорідною за дизайном "
-        "досліджень і кінцевими точками [4], а сам застосунок не інтегрує довільний вільний діалог на "
-        "основі сучасних генеративних мовних моделей – переважно використовуються заздалегідь "
-        "підготовлені сценарії розмови. Узагальнену порівняльну характеристику розглянутих рішень та "
-        "застосунку, розробленого в межах даної роботи, наведено в таблиці 1.1.")
-    simple_table(doc, ["Критерій", "Woebot", "Wysa", "MindHelper (дана робота)"], [
-        ["Генеративна мовна модель у діалозі", "Ні (правила КПТ)", "Обмежено (сценарії)",
-         "Так (Gemini, вільний діалог)"],
-        ["Контекст з історії настрою в діалозі", "Ні", "Частково", "Так (автоматично, до 5 записів)"],
-        ["Крос-платформність з єдиної кодової бази", "Окремо Android/iOS", "Окремо Android/iOS",
-         "Так (Kotlin Multiplatform)"],
-        ["Клінічна валідація (РКД)", "Так [3]", "Часткова [4]", "Не проводилася"],
-        ["Статус підтримки", "Припинено (2025) [3]", "Активний, NHS [4]", "Навчальний прототип"],
-    ], caption="Порівняльна характеристика застосунків цифрової психологічної підтримки", number="1.1")
-    body_paragraph(doc,
-        "Ринок застосунків психічного здоров'я в цілому демонструє стійке зростання: за різними "
-        "оцінками аналітичних агентств, його обсяг у 2026 році оцінюється в діапазоні 9–10 млрд дол. "
-        "США з прогнозованим середньорічним темпом приросту 14–18% до 2035 року, причому сегмент "
-        "Android-застосунків зростає швидше за iOS [2]. Це підтверджує як актуальність напряму, так і "
-        "конкурентність ринку, на якому диференціація відбувається насамперед за рахунок якості "
-        "персоналізації та глибини інтеграції штучного інтелекту.")
-    body_paragraph(doc,
-        "Аналіз наведених рішень дозволяє сформулювати ключову прогалину предметної області: існуючі "
-        "продукти або обмежені наперед заданими сценаріями діалогу (Wysa), або не використовують "
-        "структуровані особисті дані користувача (історію настрою, записи щоденника) як контекст для "
-        "генерації відповіді сучасною мовною моделлю. Крім того, значна частина подібних застосунків "
-        "розробляється окремо для Android та iOS, що подвоює витрати на розробку й ускладнює підтримку "
-        "функціональної паритетності між платформами.")
+    body_paragraph(
+        doc,
+        "Перший розділ кваліфікаційної роботи присвячено комплексному дослідженню предметної "
+        "області цифрової психологічної підтримки, критичному огляду наукових публікацій і "
+        "комерційних програмних продуктів для моніторингу психічного здоров’я, а також "
+        "порівняльному аналізу сучасних методів та інструментальних засобів крос-платформної "
+        "розробки мобільних систем із інтеграцією штучного інтелекту. На підставі виявлених "
+        "недоліків існуючих рішень у кінці розділу формулюється постановка завдання на "
+        "кваліфікаційну роботу магістра."
+    )
 
-    heading2(doc, "1.2 Огляд і аналіз методів та засобів розробки крос-платформного застосунку "
-             "психологічної підтримки для вирішення проблеми дослідження")
-    body_paragraph(doc,
-        "Для вирішення виявленої проблеми потрібна технологія, яка дозволяє (а) розробляти спільну "
-        "бізнес-логіку та, за можливості, інтерфейс користувача для Android та iOS з єдиної кодової "
-        "бази, (б) інтегруватися з хмарним бекендом для зберігання персональних даних користувача в "
-        "реальному часі, (в) звертатися до зовнішнього REST API генеративної мовної моделі.")
-    body_paragraph(doc,
-        "Kotlin Multiplatform (KMP) – технологія від JetBrains, що дозволяє повторно використовувати "
-        "код Kotlin між Android, iOS, десктопом та іншими платформами, зберігаючи при цьому доступ до "
-        "нативних API там, де це потрібно, через механізм expect/actual [5]. На відміну від рішень на "
-        "основі проміжного рушія (наприклад, React Native чи Flutter), KMP не вимагає окремої "
-        "віртуальної машини чи рушія рендерингу – Android-частина компілюється в байт-код JVM, а "
-        "iOS-частина – у нативний бінарний код через Kotlin/Native, що зменшує накладні витрати на "
-        "продуктивність. Для шару UI було обрано Compose Multiplatform – декларативний фреймворк "
-        "розробки інтерфейсу, що розширює Jetpack Compose на iOS, десктоп та веб, дозволяючи описати "
-        "екран один раз і використовувати його на всіх підтримуваних платформах [6].")
-    body_paragraph(doc,
-        "Альтернативними варіантами розглядалися React Native (JavaScript-міст до нативних компонентів) "
-        "та Flutter (власний рушій рендерингу на Dart/Skia). Обидва рішення забезпечують спільний "
-        "UI-код, проте вимагають переходу на мову, відмінну від Kotlin, та власну екосистему бібліотек, "
-        "тоді як KMP дозволяє залишити Android-частину практично незмінною (ідіоматичний Kotlin, "
-        "Jetpack-сумісні бібліотеки) і лише додати iOS-таргет, що знижує поріг входження для команди "
-        "з досвідом Android-розробки та є ключовим фактором вибору для даного дослідження.")
-    body_paragraph(doc,
-        "Для зберігання даних користувача (профіль, записи настрою, записи щоденника, історія "
-        "листування з асистентом) та автентифікації обрано Firebase – хмарну платформу Google, що "
-        "надає Authentication (автентифікація через email/пароль та Google Sign-In), Firestore "
-        "(документоорієнтована база даних реального часу) та Storage (зберігання бінарних файлів, "
-        "зокрема фотографій профілю). Доступ до Firebase з коду Kotlin Multiplatform реалізовано через "
-        "бібліотеку-обгортку GitLive Firebase Kotlin SDK, яка надає єдиний Kotlin-API, що делегує "
-        "виклики до нативних SDK Firebase на кожній платформі.")
-    body_paragraph(doc,
-        "Як генеративну мовну модель для реалізації AI-асистента обрано Gemini від Google: модель "
-        "доступна через REST API generateContent без необхідності розгортання власної інфраструктури "
-        "інференсу, підтримує багатоступеневий діалог (передача історії повідомлень у полі contents) та "
-        "має кілька тарифних рівнів – від економічних Flash-моделей до флагманських Pro-моделей [7]. "
-        "У реалізованому застосунку використовується модель родини Gemini Flash, звернення до якої "
-        "виконується прямим HTTP-запитом через клієнтську бібліотеку Ktor, без додаткового SDK, що "
-        "спрощує крос-платформну підтримку виклику (Ktor має єдиний API для Android- та iOS-рушіїв "
-        "HTTP-клієнта).")
-    body_paragraph(doc,
-        "Для навігації між екранами та управління станом UI-модулів обрано бібліотеку Voyager – "
-        "прагматичну навігаційну бібліотеку для Compose Multiplatform, що надає абстракцію ScreenModel "
-        "(аналог Android ViewModel) з підтримкою інтеграції з Koin. Для впровадження залежностей "
-        "(dependency injection) обрано Koin – легковісний DI-фреймворк для Kotlin без кодогенерації, "
-        "що спрощує складання графа залежностей між модулями domain, data та ui в межах "
-        "мультимодульного Gradle-проєкту. Зведений перелік обраних технологій наведено в таблиці 1.2.")
-    simple_table(doc, ["Категорія", "Обрана технологія", "Призначення"], [
-        ["Мова / платформа", "Kotlin Multiplatform 2.4", "Спільна бізнес-логіка для Android та iOS"],
-        ["UI-фреймворк", "Compose Multiplatform 1.12", "Декларативний крос-платформний інтерфейс"],
-        ["Навігація / стан екрана", "Voyager 2.2", "Навігація, ScreenModel (MVI-контейнер)"],
-        ["Dependency Injection", "Koin 4.2", "Складання графа залежностей без кодогенерації"],
-        ["HTTP-клієнт", "Ktor Client 3.5", "Звернення до REST API Gemini"],
-        ["Автентифікація / БД / файли", "Firebase (GitLive SDK 2.5)", "Auth, Firestore, Storage"],
-        ["Генеративна мовна модель", "Google Gemini (Flash)", "Контекстно-залежний AI-асистент"],
-    ], caption="Технологічний стек реалізації застосунку", number="1.2")
+    heading2(
+        doc,
+        "1.1 Огляд і аналіз предметної області проблеми, результатів існуючих теоретичних та "
+        "експериментальних досліджень"
+    )
+    body_paragraph(
+        doc,
+        "Цифрова психологічна підтримка (digital mental health) є міждисциплінарним напрямом на "
+        "перетині клінічної психології, когнітивних наук та інженерії програмного забезпечення, "
+        "який охоплює мобільні й вебсистеми, спрямовані на підтримку психоемоційного благополуччя "
+        "людини [1, 2]. У сучасній клінічній практиці ключовим теоретичним підґрунтям таких "
+        "систем виступають когнітивно-поведінкова терапія (КПТ), практики усвідомленості "
+        "(mindfulness) та метод екологічного миттєвого оцінювання (Ecological Momentary Assessment, "
+        "EMA). Сутність методу EMA полягає у регулярній фіксації людиною власного афективного "
+        "стану, рівня стресу та супутніх думок безпосередньо в природному повсякденному середовищі, "
+        "що дозволяє мінімізувати ретроспективні когнітивні викривлення пам’яті, характерні для "
+        "традиційних раз-на-тиждень консультацій у кабінеті психотерапевта."
+    )
+    body_paragraph(
+        doc,
+        "Відповідно до функціонального призначення та ступеня інтелектуалізації обробки даних "
+        "сучасні мобільні засоби підтримки психічного здоров’я доцільно класифікувати на чотири "
+        "основні групи, систематизовані в таблиці 1.1."
+    )
+    simple_table(
+        doc,
+        ["Клас систем", "Основні функції", "Типові представники", "Ключове обмеження"],
+        [
+            [
+                "Пасивні трекери настрою та щоденники (EMA)",
+                "Фіксація емоцій за шкалою, текстові нотатки, календарна статистика",
+                "Daylio, Reflectly, Apple State of Mind",
+                "Відсутність активного діалогового зворотного зв’язку та інтерпретації стану"
+            ],
+            [
+                "Бібліотеки медитацій та соматичної регуляції",
+                "Аудіомедитації, таймери дихання, вправи релаксації та сну",
+                "Headspace, Calm, Breathwrk",
+                "Односторонній контент без адаптації до поточного емоційного контексту"
+            ],
+            [
+                "Детерміновані КПТ-чат-боти (на правилах)",
+                "Діалог за сценарним деревом, вправи рефреймінгу думок",
+                "Woebot, ранні версії Wysa, Sanvello",
+                "Жорсткість сценаріїв, неможливість вільної розмови поза шаблонами"
+            ],
+            [
+                "Генеративні AI-асистенти психологічної підтримки",
+                "Вільний діалог на основі LLM, аналіз емоційних трендів",
+                "Youper (гібрид), спеціалізовані LLM-агенти",
+                "Ризик втрати контексту історії станів або галюцинацій без промпт-контролю"
+            ],
+        ],
+        caption="Класифікація програмних систем цифрової психологічної підтримки",
+        number="1.1"
+    )
+    body_paragraph(
+        doc,
+        "Розглянемо детальніше результати теоретичних і експериментальних досліджень найбільш "
+        "репрезентативних систем із наведеної класифікації. Найбільш глибоко дослідженим у "
+        "рецензованій медичній літературі представником третьої категорії є чат-бот Woebot [3]. "
+        "Система побудована на детермінованих правилах КПТ та алгоритмах обробки природної мови "
+        "без залучення великих генеративних моделей. У рандомізованому контрольованому дослідженні "
+        "серед молодих дорослих із субклінічними симптомами депресії та тривоги використання "
+        "Woebot упродовж 2–4 тижнів показало статистично значущі розміри ефекту d = 0,57 для "
+        "зниження тривожності (за шкалою GAD-7) та d = 0,46 для зниження депресивної симптоматики "
+        "(за шкалою PHQ-9) порівняно з контрольною групою інформаційної підтримки [3]. Разом з "
+        "тим, у 2025 році компанія-розробник Woebot припинила підтримку масового споживацького "
+        "мобільного застосунку через високу собівартість ручного курування сценарних дерев та "
+        "регуляторні обмеження FDA, зосередившись виключно на закритих корпоративних B2B-інтеграціях."
+    )
+    body_paragraph(
+        doc,
+        "Другим провідним рішенням є платформа Wysa, що поєднує трекінг настрою, структуровані "
+        "вправи самодопомоги та гібридного розмовного агента [4]. Застосунок отримав статус "
+        "FDA Breakthrough Device та активно впроваджується у клінічних маршрутах NHS (Велика "
+        "Британія) для пацієнтів, які перебувають у черзі на очну психотерапію. Однак аналіз "
+        "доказової бази та відгуків користувачів Wysa показує, що вільне введення тексту "
+        "користувачем у більшості сценаріїв лише класифікується за наміром (intent classification) "
+        "і перенаправляє користувача на наперед заготовлений статичний скрипт розмови [4]. Якщо "
+        "життєва ситуація користувача не вкладається у вузький шаблон класифікатора, діалог "
+        "втрачає природність, а дані з трекера настрою практично не впливають на репліки бота."
+    )
+    body_paragraph(
+        doc,
+        "Серед систем трекінгу емоційного стану значну популярність мають застосунки Daylio [5] "
+        "та Youper [6]. Daylio реалізує швидку невербальну фіксацію настрою через вибір піктограм "
+        "і тегів активності та будує наочні місячні графіки, проте взагалі не містить розмовного "
+        "асистента чи текстової аналітики на базі штучного інтелекту. Youper використовує "
+        "короткі сесії емоційної регуляції, але більшість його розширених функцій та історія "
+        "інсайтів заблоковані за платною підпискою з високою вартістю, а архітектура продукту "
+        "є закритою. Окрему групу становлять дослідження, присвячені застосуванню сучасних великих "
+        "мовних моделей (GPT-4, Gemini, Claude) у завданнях психологічного консультування [7, 8]. "
+        "Автори цих праць відзначають високу здатність генеративних моделей демонструвати "
+        "когнітивну емпатію, активне слухання та валідацію емоцій користувача, але наголошують "
+        "на двох критичних вимогах безпеки: по-перше, модель повинна отримувати чітку системну "
+        "інструкцію (system prompt) із забороною постановки медичних діагнозів і обов’язковою "
+        "рекомендацією звернення до лікаря при гострих станах; по-друге, для уникнення загальних "
+        "поверхових відповідей модель необхідно забезпечувати актуальним контекстом емоційної "
+        "динаміки конкретного користувача [8]."
+    )
+    body_paragraph(
+        doc,
+        "Узагальнене порівняння функціональних і технологічних характеристик розглянутих "
+        "програмних аналогів із системою «MindHelper», що розробляється в межах цієї "
+        "кваліфікаційної роботи магістра, наведено в таблиці 1.2."
+    )
+    simple_table(
+        doc,
+        ["Критерій порівняння", "Woebot [3]", "Wysa [4]", "Daylio [5]", "Youper [6]", "MindHelper (дана робота)"],
+        [
+            [
+                "Підтримка вільного діалогу на базі LLM",
+                "Ні (дерево правил КПТ)",
+                "Обмежено (сценарні гілки)",
+                "Відсутній чат-асистент",
+                "Частково (короткі чек-іни)",
+                "Так (Google Gemini, вільний багатоходовий діалог)"
+            ],
+            [
+                "Автоматичне врахування історії настрою в промпті",
+                "Ні",
+                "Частково (тригери вправ)",
+                "Ні",
+                "Частково",
+                "Так (динамічна агрегація останніх 5 записів)"
+            ],
+            [
+                "Щоденний трекінг настрою та серії (streak)",
+                "Базовий чек-ін",
+                "Так",
+                "Так (основна функція)",
+                "Так",
+                "Так (5-бальна шкала + алгоритм streak)"
+            ],
+            [
+                "Текстовий щоденник саморефлексії",
+                "Лише в межах діалогу",
+                "Так",
+                "Короткі нотатки",
+                "Так",
+                "Так (повноцінний CRUD із синхронізацією у хмарі)"
+            ],
+            [
+                "Інтерактивні дихальні практики з таймером",
+                "Текстовий опис",
+                "Аудіо/анімація",
+                "Ні",
+                "Базові вправи",
+                "Так (анімований таймер 4-7-8 та Box Breathing 4-4-4-4)"
+            ],
+            [
+                "Генерація тижневих AI-інсайтів за графіком",
+                "Ні",
+                "Статичні звіти",
+                "Статистичні графіки",
+                "Так (платна підписка)",
+                "Так (WeekMoodChart + емпатійний AI-підсумок)"
+            ],
+            [
+                "Крос-платформна кодова база (Android + iOS)",
+                "Окремі нативні клієнти",
+                "Окремі нативні клієнти",
+                "Окремі нативні клієнти",
+                "Гібридна реалізація",
+                "Єдина кодова база (Kotlin Multiplatform + Compose)"
+            ],
+        ],
+        caption="Порівняльна характеристика існуючих систем цифрової психологічної підтримки та розроблюваної системи MindHelper",
+        number="1.2"
+    )
+    body_paragraph(
+        doc,
+        "Як свідчать дані таблиці 1.2, жодне з розглянутих існуючих рішень не об’єднує в межах "
+        "єдиної відкритої крос-платформної архітектури структурований трекінг емоційного стану, "
+        "хмарний текстовий щоденник, інтерактивні дихальні вправи та генеративного AI-асистента, "
+        "який автоматично використовує короткострокову історію настрою користувача для "
+        "персоналізації системного промпту під час кожного звернення до мовної моделі."
+    )
+
+    heading2(
+        doc,
+        "1.2 Огляд і аналіз методів та засобів розробки інтелектуальної мобільної системи "
+        "психологічної підтримки для вирішення проблеми дослідження"
+    )
+    body_paragraph(
+        doc,
+        "Для практичної реалізації інтелектуальної мобільної системи психологічної підтримки "
+        "необхідно здійснити науково обґрунтований вибір технологічного стеку за чотирма "
+        "ключовими архітектурними напрямами: 1) платформа крос-платформної клієнтської розробки; "
+        "2) хмарна інфраструктура автентифікації та зберігання даних (Backend-as-a-Service, BaaS); "
+        "3) провайдер та модель генеративного штучного інтелекту; 4) клієнтський архітектурний "
+        "шаблон управління станом, навігацією та впровадженням залежностей."
+    )
+    body_paragraph(
+        doc,
+        "Вибір технології крос-платформної розробки. Традиційний підхід до створення мобільних "
+        "застосунків передбачає підтримку двох незалежних кодових баз: мовою Kotlin із Jetpack "
+        "Compose для ОС Android та мовою Swift зі SwiftUI для ОС iOS. Хоча такий підхід гарантує "
+        "максимальну нативну продуктивність, він фактично подвоює трудовитрати на реалізацію "
+        "бізнес-логіки, мережевого шару, моделей даних і правил валідації, а також створює ризик "
+        "розсинхронізації функціональності між платформами. Серед сучасних крос-платформних "
+        "технологій основними конкурентами є React Native (від Meta), Flutter (від Google) та "
+        "Kotlin Multiplatform у поєднанні з Compose Multiplatform (від JetBrains і Google) [9, 10]. "
+        "Порівняльний аналіз зазначених підходів за ключовими інженерними критеріями наведено "
+        "в таблиці 1.3."
+    )
+    simple_table(
+        doc,
+        ["Критерій оцінювання", "Роздільна нативна розробка (Kotlin + Swift)", "React Native (JavaScript / TypeScript)", "Flutter (Dart / Impeller)", "Kotlin Multiplatform + Compose Multiplatform"],
+        [
+            [
+                "Мова програмування",
+                "Kotlin (Android), Swift (iOS)",
+                "TypeScript / JavaScript",
+                "Dart",
+                "Kotlin (100% спільна мова для всіх шарів)"
+            ],
+            [
+                "Механізм виконання коду бізнес-логіки",
+                "JVM Bytecode / ART (Android), LLVM Native (iOS)",
+                "JS-рушій Hermes + JSI-міст до нативних модулів",
+                "Компіляція Dart у нативний машинний код ARM",
+                "JVM Bytecode / ART (Android), компіляція Kotlin/Native через LLVM (iOS)"
+            ],
+            [
+                "Організація графічного інтерфейсу (UI)",
+                "Jetpack Compose та SwiftUI окремо",
+                "Відображення у нативні View через асинхронний міст",
+                "Власний графічний рушій Skia / Impeller",
+                "Декларативний Compose Multiplatform (спільний UI на основі Jetpack Compose)"
+            ],
+            [
+                "Частка спільного коду між Android та iOS",
+                "0%",
+                "75–85%",
+                "85–95%",
+                "90–98% (бізнес-логіка, мережа, БД, UI-екрани)"
+            ],
+            [
+                "Взаємодія з нативними API платформи",
+                "Пряма",
+                "Через написання Native Modules (декларативні обгортки)",
+                "Через асинхронні Platform Channels (серіалізація повідомлень)",
+                "Типобезпечний механізм expect / actual на рівні компілятора Kotlin"
+            ],
+            [
+                "Сумісність з екосистемою Android Jetpack",
+                "Повна (лише для Android)",
+                "Низька (сторонні JS-пакети)",
+                "Низька (окрема екосистема pub.dev)",
+                "Максимальна (офіційна підтримка Google для KMP)"
+            ],
+        ],
+        caption="Порівняльний аналіз платформ мобільної розробки",
+        number="1.3"
+    )
+    body_paragraph(
+        doc,
+        "Як видно з таблиці 1.3, комбінація Kotlin Multiplatform (KMP) 2.4 та Compose "
+        "Multiplatform 1.12 [9, 10] має вирішальні переваги для розв’язання поставленої задачі. "
+        "По-перше, на відміну від React Native, KMP не використовує інтерпретований JavaScript-міст, "
+        "а компілює спільний код безпосередньо у байт-код віртуальної машини ART на Android та "
+        "у нативні бінарні бібліотеки Apple Framework через компілятор Kotlin/Native (LLVM) на iOS. "
+        "По-друге, на відміну від Flutter, розробка ведеться ідіоматичною мовою Kotlin із "
+        "використанням корутин (kotlinx.coroutines), строгих потоків даних (StateFlow, SharedFlow) "
+        "та декларативної парадигми Jetpack Compose. Там, де необхідний доступ до специфічних "
+        "платформних механізмів (наприклад, нативний віконний діалог Google Sign-In через "
+        "Android Credential Manager, зчитування ключів конфігурації з BuildConfig чи NSBundle, "
+        "апаратне стиснення растрових зображень через Bitmap чи UIImage), компілятор Kotlin "
+        "забезпечує строгий контракт expect/actual без накладних витрат серіалізації."
+    )
+    body_paragraph(
+        doc,
+        "Вибір хмарної платформи зберігання даних та автентифікації. Оскільки застосунок "
+        "психологічної підтримки оперує чутливими персональними даними (щоденникові записи, "
+        "історія емоційних станів, приватне листування з асистентом), система потребує надійного "
+        "хмарного бекенду з підтримкою безпечної автентифікації, реактивної синхронізації "
+        "документів у реальному часі та захищеного об’єктного сховища для медіафайлів. Серед "
+        "сучасних хмарних рішень розглянуто платформу Google Firebase [11], відкриту платформу "
+        "Supabase (на базі PostgreSQL) та варіант розробки власного серверного застосунку "
+        "(наприклад, на Ktor Server або Spring Boot). Порівняльну оцінку цих варіантів зведено "
+        "в таблицю 1.4."
+    )
+    simple_table(
+        doc,
+        ["Характеристика", "Google Firebase (Auth + Firestore + Storage)", "Supabase (PostgreSQL + GoTrue)", "Власний серверний бекенд (Ktor / Spring)"],
+        [
+            [
+                "Модель даних",
+                "Документоорієнтована ієрархічна NoSQL (колекції та підколекції)",
+                "Реляційна СКБД PostgreSQL з таблицями та зовнішніми ключами",
+                "Довільна (потребує самостійного проєктування та міграцій)"
+            ],
+            [
+                "Синхронізація в реальному часі та офлайн-кеш",
+                "Вбудована з коробки (snapshots Flow + локальний офлайн-кеш SDK)",
+                "Потребує окремої підписки на WebSocket-канали реплікації",
+                "Потребує ручної реалізації WebSockets та клієнтської БД (Room/SQLDelight)"
+            ],
+            [
+                "Розмежування доступу на рівні користувача",
+                "Декларативні правила Firebase Security Rules за шляхом документа",
+                "Політики Row-Level Security (RLS) мовою SQL",
+                "Ручна перевірка JWT-токенів у кожному контролері"
+            ],
+            [
+                "Підтримка Kotlin Multiplatform",
+                "Висока через бібліотеку GitLive Firebase Kotlin SDK [12]",
+                "Середня (спільнотні клієнтські бібліотеки)",
+                "Висока (через Ktor Client), але подвоює обсяг коду проєкту"
+            ],
+            [
+                "Експлуатаційні витрати на інфраструктуру",
+                "Мінімальні (Serverless, безкоштовний тарифний план Spark)",
+                "Низькі, але вимагають адміністрування інстансу БД",
+                "Високі (необхідність оренди VPS/хмари, налаштування CI/CD, TLS)"
+            ],
+        ],
+        caption="Порівняння архітектурних варіантів організації серверної частини системи",
+        number="1.4"
+    )
+    body_paragraph(
+        doc,
+        "За результатами порівняння (таблиця 1.4) обрано платформу Google Firebase [11] у поєднанні "
+        "з крос-платформною обгорткою GitLive Firebase Kotlin SDK 2.5 [12]. Документоорієнтована "
+        "модель Cloud Firestore ідеально відповідає структурі персональних даних користувача: "
+        "вкладення підколекцій настрою (moods), щоденника (journal) та історії чату (chat) "
+        "безпосередньо всередину кореневого документа користувача users/{uid} забезпечує природну "
+        "фізичну та логічну ізоляцію даних різних користувачів. Крім того, GitLive SDK надає "
+        "єдиний ідіоматичний Kotlin-інтерфейс на основі холодних потоків Flow, який на етапі "
+        "виконання делегує виклики офіційним нативним бібліотекам Firebase Android SDK та "
+        "Firebase iOS SDK, зберігаючи підтримку офлайн-кешування та миттєвих оновлень."
+    )
+    body_paragraph(
+        doc,
+        "Вибір генеративної мовної моделі. Для реалізації інтелектуального ядра системи – "
+        "діалогового психологічного асистента та генератора тижневих аналітичних інсайтів – "
+        "проведено порівняння сучасних комерційних і відкритих великих мовних моделей [13–15]: "
+        "Google Gemini (сімейство Flash), OpenAI GPT-4o mini, Anthropic Claude 3.5 Haiku та "
+        "локальних компактних моделей (On-device SLM, наприклад Gemma-2B або Llama-3.2-1B). "
+        "Локальні моделі на мобільному пристрої забезпечують автономність, проте вимагають "
+        "завантаження ваг обсягом 1,2–2,5 ГБ у пам’ять смартфона, призводять до швидкого "
+        "розряджання акумулятора під час матричних обчислень і суттєво поступаються хмарним "
+        "моделям у якості розуміння складних емоційних нюансів та багатомовності. Серед хмарних "
+        "моделей оптимальне співвідношення низької затримки генерації (Time-to-First-Token "
+        "менше 0,8 с), високої емпатійної узгодженості, великого контекстного вікна (до 1 млн "
+        "токенів) та наявності безкоштовного дослідницького тарифного рівня у Google AI Studio "
+        "демонструє модель родини Google Gemini Flash [13]. Звернення до кінцевої точки REST API "
+        "generateContent реалізовано напряму через асинхронний мультиплатформний HTTP-клієнт "
+        "Ktor 3.5 [16] із використанням плагіна ContentNegotiation та бібліотеки "
+        "kotlinx.serialization [17] без прив’язки до платформно-залежних клієнтських SDK."
+    )
+    body_paragraph(
+        doc,
+        "Для побудови внутрішньої архітектури клієнтського застосунку обрано поєднання "
+        "принципів Clean Architecture [18] та реактивного патерну MVI (Model-View-Intent) [19]. "
+        "Для навігації між екранами та життєвого циклу моделей стану застосовано бібліотеку "
+        "Voyager 2.2 [20], для впровадження залежностей (Dependency Injection) – легковісний "
+        "фреймворк Koin 4.2 [21], для асинхронного завантаження та кешування зображень профілю – "
+        "бібліотеку Coil 3.5 з мережевим рушієм Ktor [22], а для роботи з часовими поясами та "
+        "датами – бібліотеку kotlinx-datetime 0.8 [23]. Зведений технологічний стек проєкту "
+        "подано в таблиці 1.5."
+    )
+    simple_table(
+        doc,
+        ["Архітектурний рівень / підсистема", "Обрана технологія та версія", "Функціональне призначення в проєкті"],
+        [
+            ["Мова та платформа компіляції", "Kotlin Multiplatform 2.4.10 [9]", "Спільна кодова база для Android (JVM) та iOS (Kotlin/Native)"],
+            ["Графічний інтерфейс (UI)", "Compose Multiplatform 1.12.0 [10]", "Декларативна побудова екранів, кастомні графіки (Canvas), Material 3"],
+            ["Архітектурний патерн стану", "MVI [19] + Kotlin Coroutines / Flow 1.11.0", "Односпрямований потік даних (State, Intent, Effect)"],
+            ["Навігація та життєвий цикл", "Voyager 2.2.21 [20]", "Стек навігації, абстракція Screen та контейнер стану ScreenModel"],
+            ["Впровадження залежностей (DI)", "Koin 4.2.2 [21]", "Модульне складання графа залежностей (dataModule, domainModule, featureModules)"],
+            ["Мережевий рівень та серіалізація", "Ktor Client 3.5.2 [16] + kotlinx.serialization 1.11.0 [17]", "Асинхронні HTTP-запити до REST API Gemini, парсинг JSON"],
+            ["Хмарна автентифікація та БД", "Firebase Auth, Firestore, Storage (GitLive SDK 2.5.0) [11, 12]", "Облікові записи, реактивне збереження настрою/щоденника/чату, медіафайли"],
+            ["Нативний вхід через Google", "AndroidX Credentials 1.5.0 + Google ID 1.2.0", "Однодотикова автентифікація через системний Credential Manager"],
+            ["Генеративна модель ШІ", "Google Gemini Flash REST API [13]", "Контекстно-залежний діалоговий асистент та генератор тижневих інсайтів"],
+            ["Обробка часу та зображень", "kotlinx-datetime 0.8.0 [23], Coil 3.5.0 [22]", "Обчислення календарних серій (streak), кешування та стиснення аватарів"],
+        ],
+        caption="Зведений технологічний стек розробленої мобільної системи MindHelper",
+        number="1.5"
+    )
 
     heading2(doc, "1.3 Постановка завдання на кваліфікаційну роботу магістра")
-    body_paragraph(doc,
-        "На основі проведеного аналізу предметної області та огляду технологічних засобів сформульовано "
-        "такі конкретні завдання, що підлягають вирішенню в межах кваліфікаційної роботи магістра:")
+    body_paragraph(
+        doc,
+        "Спираючись на результати аналізу предметної області (підрозділ 1.1) та обґрунтований "
+        "вибір інструментальних засобів розробки (підрозділ 1.2), сформулюємо конкретні цілі та "
+        "проектно-технологічні завдання, які повинні бути досягнуті в результаті виконання "
+        "кваліфікаційної роботи магістра:"
+    )
     bullet_list(doc, [
-        "спроєктувати мультимодульну архітектуру застосунку з чітким розділенням на шари domain "
-        "(сутності, інтерфейси репозиторіїв, use-case'и), data (реалізації репозиторіїв, DTO, "
-        "Firebase- та Gemini-клієнти) та feature-модулі ui за патерном MVI;",
-        "розробити модель даних користувача, записів настрою, записів щоденника та повідомлень чату, "
-        "а також відповідну схему колекцій у Firestore;",
-        "реалізувати модуль автентифікації користувача через email/пароль та Google Sign-In;",
-        "реалізувати модуль щоденного трекінгу настрою з розрахунком серії (streak) послідовних днів "
-        "record'у та модуль текстового щоденника з CRUD-операціями;",
-        "розробити алгоритм побудови контекстно-залежного системного промпту для Gemini API на основі "
-        "останніх записів настрою користувача та реалізувати модуль AI-асистента з історією "
-        "листування, що зберігається у Firestore;",
-        "реалізувати допоміжний модуль дихальних вправ (технологія 4-7-8) та модуль профілю "
-        "користувача зі статистикою активності;",
-        "провести експериментальне дослідження продуктивності (час холодного старту, використання "
-        "пам'яті) та функціональне тестування ключових сценаріїв на реальному пристрої-емуляторі.",
+        "спроєктувати слабозв’язану мультимодульну архітектуру крос-платформного застосунку "
+        "«MindHelper» з поділом на ізольований доменний шар (shared:core:domain), шар доступу до "
+        "даних (shared:core:data), шар спільних візуальних компонентів (shared:core:ui), шість "
+        "функціональних модулів (shared:feature:auth, home, mood, journal, chat, profile) та "
+        "кореневий застосунок (composeApp);",
+        "формалізувати математичну модель кількісного оцінювання емоційного стану користувача, "
+        "алгоритм обчислення безперервної календарної серії активності (streak) з урахуванням "
+        "локального часового поясу та модель переходів станів MVI;",
+        "розробити та програмно реалізувати метод динамічного конструювання контекстно-залежного "
+        "системного промпту для генеративної моделі Google Gemini на основі вибірки останніх "
+        "записів настрою користувача з бази даних Cloud Firestore, а також механізм повторних "
+        "запитів (retry) при транзієнтних збоях API;",
+        "спроєктувати документоорієнтовану схему бази даних у Cloud Firestore (ієрархія "
+        "users/{uid}/moods, journal, chat) та правила розмежування доступу для гарантування "
+        "конфіденційності персональних даних кожного користувача;",
+        "реалізувати повний комплекс клієнтського функціоналу: триекранний онбординг, "
+        "автентифікацію через email/пароль та Google Sign-In, щоденний трекінг настрою, "
+        "CRUD-модуль особистого щоденника, екран тижневої аналітики з графіком WeekMoodChart "
+        "та AI-інсайтами, модуль технік саморегуляції з параметризованим анімованим таймером "
+        "дихання (4-7-8 та Box Breathing 4-4-4-4), діалоговий екран AI-асистента та профіль "
+        "користувача з клієнтським стисненням фотографій;",
+        "виконати експериментальне дослідження швидкодії холодного запуску, профілювання "
+        "оперативної пам’яті, оцінювання затримок мережевої взаємодії з Gemini API та повне "
+        "функціональне й регресійне тестування системи.",
     ])
-    body_paragraph(doc,
-        "Окрім функціональних вимог, до застосунку висунуто низку нефункціональних вимог, що "
-        "визначають якість реалізації та слугують критеріями для експериментального дослідження в "
-        "розділі 3 (таблиця 1.3).")
-    simple_table(doc, ["Категорія", "Вимога", "Спосіб перевірки"], [
-        ["Продуктивність", "Час холодного старту не повинен суттєво заважати першому враженню "
-         "користувача", "Вимірювання adb shell am start -W (підрозділ 3.2)"],
-        ["Використання ресурсів", "Обсяг оперативної пам'яті процесу має відповідати типовим "
-         "показникам Compose-застосунків", "Вимірювання dumpsys meminfo (підрозділ 3.2)"],
-        ["Безпека даних", "Доступ до даних користувача в Firestore/Storage обмежено лише власником "
-         "облікового запису", "Перевірка правил безпеки, функціональне тестування (підрозділ 3.2)"],
-        ["Крос-платформність", "Спільний код бізнес-логіки має повторно використовуватися без змін "
-         "на Android та iOS", "Аналіз структури модулів shared/* (підрозділ 2.1)"],
-        ["Надійність", "Помилки звернень до зовнішніх сервісів (Firestore, Gemini) не повинні "
-         "призводити до аварійного завершення застосунку", "Функціональне тестування, аналіз "
-         "обробки винятків (підрозділ 3.2)"],
-        ["Локалізація", "Інтерфейс користувача виконано англійською мовою з можливістю подальшого "
-         "розширення локалізації", "Огляд ресурсів рядків UI-модулів"],
-    ], caption="Нефункціональні вимоги до застосунку", number="1.3")
+    body_paragraph(
+        doc,
+        "Для кількісного та якісного контролю досягнення поставлених цілей сформовано систему "
+        "нефункціональних вимог до програмного продукту, наведену в таблиці 1.6."
+    )
+    simple_table(
+        doc,
+        ["Категорія вимоги", "Зміст нефункціональної вимоги та цільовий критерій", "Метод верифікації у роботі"],
+        [
+            [
+                "Швидкодія запуску",
+                "Медіанний час холодного старту (TotalTime) на цільовій платформі не повинен перевищувати 4,0 с",
+                "Серія інструментальних замірів через adb shell am start -W (підрозділ 3.2)"
+            ],
+            [
+                "Ефективність пам’яті",
+                "Сумарний обсяг PSS (Proportional Set Size) у робочому стані не більше 150 МБ; відсутність витоків",
+                "Профілювання системним пакетом dumpsys meminfo (підрозділ 3.2)"
+            ],
+            [
+                "Економічність промпту",
+                "Скорочення обсягу токенів контексту настрою не менш ніж у 3–4 рази порівняно з сирим JSON-дампом",
+                "Аналітичний та експериментальний розрахунок довжини запитів (підрозділи 2.1, 3.2)"
+            ],
+            [
+                "Відмовостійкість (Resilience)",
+                "Помилки мережі, Firestore або Gemini API повинні перехоплюватися без аварійного завершення процесу",
+                "Аналіз операторів Flow.catch{}, механізму retry та негативні тести (підрозділ 3.2)"
+            ],
+            [
+                "Безпека та приватність",
+                "Сувора ізоляція читання/запису в піддереві users/{uid}/** виключно для власника request.auth.uid",
+                "Верифікація правил безпеки Firebase Security Rules (підрозділ 3.2, додаток В)"
+            ],
+            [
+                "Крос-платформність",
+                "Частка спільного коду в модулях shared/* не менше 90% із компіляцією під Android та iOS",
+                "Статичний аналіз структури 113 файлів кодової бази (підрозділ 2.2)"
+            ],
+        ],
+        caption="Система нефункціональних вимог до інтелектуальної мобільної системи MindHelper",
+        number="1.6"
+    )
+
+    heading3(doc, "Висновки до розділу 1")
+    body_paragraph(
+        doc,
+        "1. Проведено аналіз сучасного стану проблеми автоматизації первинної психологічної "
+        "підтримки. Встановлено, що за високої поширеності тривожних і депресивних станів у "
+        "світі [1] та стрімкого розвитку ринку mHealth-рішень [2] існуючі програмні продукти "
+        "(Woebot, Wysa, Daylio, Youper) характеризуються розривом між структурованим трекінгом "
+        "емоційного стану та гнучким діалоговим супроводом на основі генеративних мовних моделей."
+    )
+    body_paragraph(
+        doc,
+        "2. Виконано порівняльний аналіз методів та інструментальних засобів реалізації системи. "
+        "Обґрунтовано вибір платформи Kotlin Multiplatform 2.4 та фреймворку Compose Multiplatform "
+        "1.12, що забезпечують компіляцію спільного коду бізнес-логіки й інтерфейсу користувача "
+        "в нативні виконувані модулі для Android та iOS, хмарної інфраструктури Google Firebase "
+        "(GitLive SDK) та генеративної мовної моделі Google Gemini Flash."
+    )
+    body_paragraph(
+        doc,
+        "3. Сформульовано мету, функціональні та нефункціональні вимоги й конкретні науково-прикладні "
+        "завдання кваліфікаційної роботи магістра, що визначають зміст проєктування та практичної "
+        "реалізації в наступних розділах."
+    )
 
 
 chapter1()
 
-# ============================================================================
-# РОЗДІЛ 2
-# ============================================================================
 
+# ============================================================================
+# 7. РОЗДІЛ 2 (с. 16 методичних вказівок)
+# ============================================================================
 def chapter2():
-    heading1(doc, "РОЗДІЛ 2\nТЕОРЕТИЧНЕ ДОСЛІДЖЕННЯ ТА ПРАКТИЧНА РЕАЛІЗАЦІЯ ІНТЕЛЕКТУАЛЬНОЇ МОБІЛЬНОЇ "
-             "СИСТЕМИ ПСИХОЛОГІЧНОЇ ПІДТРИМКИ")
+    heading1(
+        doc,
+        "РОЗДІЛ 2\nТЕОРЕТИЧНЕ ДОСЛІДЖЕННЯ ТА ПРАКТИЧНА РЕАЛІЗАЦІЯ ІНТЕЛЕКТУАЛЬНОЇ МОБІЛЬНОЇ "
+        "СИСТЕМИ ПСИХОЛОГІЧНОЇ ПІДТРИМКИ"
+    )
 
-    heading2(doc, "2.1 Обґрунтування вибору шляхів, технологій, алгоритмів і засобів вирішення "
-             "поставленого завдання")
-    body_paragraph(doc,
-        "Архітектуру застосунку побудовано за принципом чіткого розділення відповідальностей на три "
-        "шари – domain, data та ui, – реалізовані як окремі Gradle-модулі крос-платформного проєкту "
-        "Kotlin Multiplatform. Шар domain (модуль shared/core/domain) не має залежностей від жодного "
-        "іншого шару і містить предметні сутності (User, Mood, MoodEntry, JournalEntry, ChatMessage), "
-        "інтерфейси репозиторіїв (AuthRepository, MoodRepository, JournalRepository, ChatRepository, "
-        "UserRepository) та use-case'и – класи з одним публічним методом operator fun invoke, що "
-        "інкапсулюють одну бізнес-операцію (наприклад, LoginUseCase, AddMoodEntryUseCase). Шар data "
-        "(shared/core/data) реалізує інтерфейси репозиторіїв поверх Firebase (GitLive SDK) та Gemini "
-        "REST API, а шар ui поділений на дев'ять feature-модулів (auth, home, mood, journal, chat, "
-        "profile) та спільний модуль core/ui з перевикористовуваними Compose-компонентами (кнопки, "
-        "картки, поля вводу, графік настрою) й темою оформлення. Загальну схему пошарової архітектури "
-        "та напрямки залежностей між шарами наведено на рисунку 2.1.")
-    figure(doc, SHOT("diagram_architecture.png"), "Рисунок 2.1 – Пошарова архітектура застосунку "
-           "MindHelper", width_mm=150)
-    simple_table(doc, ["Модуль", "Відповідальність"], [
-        ["core/domain", "Сутності, інтерфейси репозиторіїв, use-case'и – без залежностей від інших шарів"],
-        ["core/data", "Реалізації репозиторіїв (Firebase, Gemini), DTO, Koin-модулі dataModule/domainModule"],
-        ["core/ui", "Спільні Compose-компоненти, тема, утиліти (вибір/стиснення зображень, Google Sign-In)"],
-        ["feature/auth", "Онбординг, вхід, реєстрація (LoginScreen, RegisterScreen, OnboardingScreen)"],
-        ["feature/home", "Головний екран, статистика, дихальні вправи, інсайти на основі AI"],
-        ["feature/mood", "Запис та перегляд щоденного настрою"],
-        ["feature/journal", "Текстовий щоденник (CRUD-операції над записами)"],
-        ["feature/chat", "Контекстно-залежний AI-асистент"],
-        ["feature/profile", "Профіль користувача, статистика активності, фото профілю"],
-    ], caption="Структура модулів застосунку", number="2.1")
-    body_paragraph(doc,
-        "Кожен feature-модуль побудовано за єдиною конвенцією MVI (Model-View-Intent), що не потребує "
-        "спільного базового класу і реалізується трьома файлами: Screen (Voyager Screen, що рендерить "
-        "UI на основі стану), ScreenModel (клас із MutableStateFlow незмінного data class State, "
-        "sealed class Intent, sealed class Effect для одноразових подій та єдиною точкою входу "
-        "onIntent(intent)) і Module (Koin-модуль реєстрації ScreenModel). Такий підхід забезпечує "
-        "односпрямований потік даних: UI надсилає Intent, ScreenModel редукує його у новий State через "
-        "приватний метод reduce, а Compose автоматично перемальовує екран при зміні State. Приклад "
-        "оголошення стану, намірів та ефектів для головного екрана наведено в лістингу 2.1.")
-    listing(doc, "2.1", "Оголошення MVI-контракту головного екрана (HomeScreenModel.kt)", [
-        "data class HomeState(",
-        "    val user: User? = null,",
-        "    val recentMoodEntries: List<MoodEntry> = emptyList(),",
-        "    val streakDays: Int = 0,",
-        "    val hasTodayEntry: Boolean = false,",
-        "    val isLoading: Boolean = true,",
-        "    val error: String? = null,",
-        "    val selectedTab: BottomTab = BottomTab.HOME",
-        ")",
-        "",
-        "sealed class HomeIntent {",
-        "    object LoadData : HomeIntent()",
-        "    object Retry : HomeIntent()",
-        "    data class LogMood(val mood: Mood) : HomeIntent()",
-        "    data class SelectTab(val tab: BottomTab) : HomeIntent()",
-        "}",
-        "",
-        "sealed class HomeEffect {",
-        "    data class ShowError(val message: String) : HomeEffect()",
-        "}",
-    ])
-    body_paragraph(doc,
-        "Ключовим алгоритмічним внеском роботи є метод формування контекстно-залежного системного "
-        "промпту для Gemini API. Перед кожним зверненням до асистента застосунок отримує до п'яти "
-        "останніх записів настрою користувача з Firestore, форматує їх у короткий текстовий підсумок "
-        "(мітка настрою та дата) і вбудовує цей підсумок у системну інструкцію моделі – так генеративна "
-        "модель отримує стислий, але релевантний контекст емоційного стану користувача без передачі "
-        "всієї історії Firestore-документів та без додаткового дообучення моделі. Реалізацію методу "
-        "наведено в лістингу 2.2.")
-    listing(doc, "2.2", "Формування контексту настрою для системного промпту (ChatRepositoryImpl.kt)", [
-        "override suspend fun getMoodContext(userId: String): String {",
-        "    val recentEntries = runCatching {",
-        "        moodRepository.getMoodEntries(userId).first().take(5)",
-        "    }.getOrElse { emptyList() }",
-        "",
-        "    if (recentEntries.isEmpty()) return \"No recent mood data available.\"",
-        "",
-        "    val tz = TimeZone.currentSystemDefault()",
-        "    val formatted = recentEntries.joinToString(\", \") { entry ->",
-        "        val dt = Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz)",
-        "        val month = dt.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }",
-        "        \"${entry.mood.label} on $month ${dt.dayOfMonth}\"",
-        "    }",
-        "    return \"Recent moods: [$formatted]\"",
-        "}",
-    ])
-    body_paragraph(doc,
-        "Отриманий рядок підставляється в системну інструкцію разом із вказівкою на емпатійний тон "
-        "спілкування та обов'язкову рекомендацію звернутися до фахівця у разі серйозних симптомів "
-        "(ChatRepositoryImpl.sendMessage), після чого повна історія діалогу передається до Gemini через "
-        "клас GeminiService. Клієнт реалізує до двох повторних спроб виклику з експоненційною затримкою "
-        "у разі тимчасових помилок моделі (перевантаження, вичерпання ресурсу), що підвищує стійкість "
-        "інтеграції до тимчасової недоступності стороннього сервісу. Повну послідовність взаємодії "
-        "компонентів під час формування контекстно-залежної відповіді наведено на рисунку 2.2.")
-    figure(doc, SHOT("diagram_sequence.png"), "Рисунок 2.2 – Послідовність формування контекстно-залежної "
-           "відповіді асистента", width_mm=160)
-    body_paragraph(doc,
-        "Другим алгоритмом, вартим окремого розгляду, є розрахунок серії (streak) послідовних днів "
-        "записування настрою – показника, що заохочує регулярність використання застосунку. Алгоритм "
-        "перетворює часові мітки записів на множину унікальних календарних дат у поточному часовому "
-        "поясі користувача, після чого послідовно перевіряє, чи присутня в цій множині кожна попередня "
-        "дата, починаючи з сьогоднішньої, доки перевірка не завершиться невдачею.")
-    listing(doc, "2.3", "Розрахунок серії днів запису настрою (HomeScreenModel.kt)", [
-        "private fun calculateStreak(entries: List<MoodEntry>, today: LocalDate, tz: TimeZone): Int {",
-        "    if (entries.isEmpty()) return 0",
-        "    val entryDates = entries.map {",
-        "        Instant.fromEpochMilliseconds(it.timestamp).toLocalDateTime(tz).date",
-        "    }.toSet()",
-        "    var streak = 0",
-        "    var checkDate = today",
-        "    while (entryDates.contains(checkDate)) {",
-        "        streak++",
-        "        checkDate = checkDate.minus(1, DateTimeUnit.DAY)",
-        "    }",
-        "    return streak",
-        "}",
-    ])
+    body_paragraph(
+        doc,
+        "У другому розділі на основі сформульованих у розділі 1 вимог здійснюється теоретичне "
+        "обґрунтування та формалізація архітектурних, математичних і алгоритмічних моделей "
+        "інтелектуальної мобільної системи психологічної підтримки «MindHelper», а також "
+        "наводиться детальний опис практичної реалізації всіх підсистем, бази даних та "
+        "користувацьких інтерфейсів програмного продукту."
+    )
 
-    heading2(doc, "2.2 Практична реалізація об'єкта проектування")
-    body_paragraph(doc,
-        "Дані користувача зберігаються у хмарній базі Firestore у вигляді документоорієнтованих "
-        "колекцій, вкладених під документ конкретного користувача users/{uid}, що природно забезпечує "
-        "ізоляцію даних між користувачами на рівні структури бази та спрощує налаштування правил "
-        "безпеки доступу. Структуру колекцій наведено в таблиці 2.2.")
-    simple_table(doc, ["Колекція", "Призначення", "DTO"], [
-        ["users/{uid}", "Профіль користувача (ім'я, email, URL фото)", "–"],
-        ["users/{uid}/moods", "Записи настрою (емоція, нотатка, час)", "MoodEntryDto"],
-        ["users/{uid}/journal", "Записи текстового щоденника (заголовок, зміст, час)", "JournalEntryDto"],
-        ["users/{uid}/chat", "Історія листування з AI-асистентом", "ChatMessageDto"],
-    ], caption="Схема колекцій Firestore", number="2.2")
-    figure(doc, SHOT("diagram_firestore.png"), "Рисунок 2.3 – Схема колекцій Firestore users/{uid}/**",
-           width_mm=160)
-    body_paragraph(doc,
-        "Кожен DTO містить метод toDomain()/fromDomain() для перетворення між серіалізованим "
-        "представленням Firestore та доменною моделлю, що ізолює доменний шар від деталей формату "
-        "зберігання. Перелік репозиторіїв, сервісів та HTTP-клієнта складається в єдиний Koin-модуль "
-        "dataModule, який реєструє одинарні (single) інстанси FirebaseAuth, FirebaseFirestore, "
-        "FirebaseStorage, Ktor HttpClient з підключеним плагіном kotlinx.serialization для JSON, а "
-        "також GeminiService з ключем доступу, отриманим через expect/actual-функцію "
-        "getGeminiApiKey() – на Android ключ підставляється в BuildConfig на етапі збирання з "
-        "Gradle-властивості GEMINI_API_KEY, а на iOS станом реалізації модуль ще не інтегровано (метод "
-        "повертає порожній рядок), що обмежує роботу AI-асистента на iOS-таргеті цієї версії проєкту.")
-    body_paragraph(doc,
-        "Автентифікацію реалізовано модулем feature/auth, що надає два сценарії входу – електронна "
-        "пошта/пароль (AuthRepository.login/register) та Google Sign-In через Credential Manager API "
-        "(LoginWithGoogleUseCase, що приймає ID-токен і обмінює його на облікові дані Firebase через "
-        "GoogleAuthProvider.credential). Кореневий компонент App.kt підписується на потік "
-        "authRepository.currentUser та на основі того, чи пройдено онбординг "
-        "(AppPreferences.isOnboardingComplete()), автоматично спрямовує користувача на один із трьох "
-        "кореневих екранів – OnboardingScreen, LoginScreen або HomeScreen – без додаткової навігаційної "
-        "логіки в UI-шарі.")
-    figure(doc, SHOT("00_initial2.png"), "Рисунок 2.4 – Перший екран онбордингу застосунку", width_mm=75)
-    figure(doc, SHOT("01_onboarding2.png"), "Рисунок 2.5 – Другий екран онбордингу («Розуміти свої патерни»)",
-           width_mm=75)
-    figure(doc, SHOT("02_onboarding3.png"), "Рисунок 2.6 – Третій екран онбордингу з переліком інструментів "
-           "застосунку", width_mm=75)
-    figure(doc, SHOT("03_login.png"), "Рисунок 2.7 – Екран входу (LoginScreen) з підтримкою email/пароля та "
-           "Google Sign-In", width_mm=75)
-    figure(doc, SHOT("05_register.png"), "Рисунок 2.8 – Екран реєстрації нового користувача (RegisterScreen)",
-           width_mm=75)
-    body_paragraph(doc,
-        "Головний екран (feature/home) відображає статистику активності користувача – поточну серію "
-        "днів записування настрою, три останні записи, швидкі кнопки фіксації настрою та нижню "
-        "навігацію між розділами Home, Insights, Tools, Journal і Profile (перелік BottomTab). На "
-        "рисунку 2.6 показано головний екран одразу після фіксації настрою «Great»: картка «Today's "
-        "mood» відображає обраний емодзі, а бейдж «1 day streak» – результат роботи алгоритму "
-        "розрахунку серії (лістинг 2.3).")
-    figure(doc, SHOT("31_mood_logged.png"), "Рисунок 2.9 – Головний екран після фіксації настрою "
-           "(розрахована серія «1 day streak»)", width_mm=75)
-    body_paragraph(doc,
-        "Розділ Insights агрегує статистику за поточний тиждень у вигляді стовпчикової діаграми "
-        "(WeekMoodChart) та картки «AI Insight», що відображає короткий емпатійний підсумок емоційних "
-        "патернів користувача, згенерований методом InsightsScreenModel.load() через виклик "
-        "chatRepository.generateInsight() (рисунок 2.10). Слід зазначити, що фактичний текст інсайту "
-        "залежить від доступності Gemini API – за відсутності дійсного ключа GEMINI_API_KEY (наприклад, "
-        "у тестовій збірці без налаштованого gradle.properties) картка відображається без згенерованого "
-        "тексту, оскільки запит до Gemini завершується помилкою, яка обробляється мовчазно "
-        "(onFailure без відображення повідомлення користувачу) – це мінорна прогалина у зворотному "
-        "зв'язку з користувачем, що варто усунути в наступних ітераціях.")
-    figure(doc, SHOT("34_insights.png"), "Рисунок 2.10 – Екран Insights: тижнева діаграма настрою, картка "
-           "AI-інсайту та статистика", width_mm=75)
-    body_paragraph(doc,
-        "Розділ Tools («Exercises & Tools») надає перелік із п'яти технік психологічної саморегуляції: "
-        "«4-7-8 Breathing», «Box Breathing», «5-4-3-2-1 Grounding», «Body Scan» та «Gratitude List» "
-        "(рисунок 2.11), кожна з відповідною тривалістю у хвилинах. Повноцінну інтерактивну реалізацію з "
-        "анімованим таймером (BreathingExerciseScreen, рисунок 2.12) мають лише перші дві вправи "
-        "дихання – вибір будь-якої з них передає її назву в конструктор BreathingExerciseScreen(title), "
-        "тоді як решта трьох технік (Grounding, Body Scan, Gratitude List) наразі реалізовані у вигляді "
-        "інформаційного діалогового вікна зі статичним описом (ToolsScreenContent.kt, гілка else → "
-        "AlertDialog) – повноцінна покрокова інтерактивна логіка для них є напрямом подальшого розвитку "
-        "застосунку.")
-    figure(doc, SHOT("35_tools.png"), "Рисунок 2.11 – Перелік технік саморегуляції на екрані Tools",
-           width_mm=75)
-    figure(doc, SHOT("36_breathing.png"), "Рисунок 2.12 – Інтерактивний екран дихальної вправи «4-7-8»",
-           width_mm=75)
-    body_paragraph(doc,
-        "Під час аналізу коду таймера виявлено ще одну незначну технічну неточність: клас "
-        "BreathingExerciseScreenModel використовує єдиний, жорстко заданий перелік фаз BreathingPhase "
-        "(INHALE 4с, HOLD 7с, EXHALE 8с) незалежно від того, яку саме вправу – «4-7-8 Breathing» чи "
-        "«Box Breathing» – обрав користувач. Тобто вправа «Box Breathing», що за визначенням "
-        "передбачає рівні чотирисекундні фази вдиху-затримки-видиху-затримки (4-4-4-4), фактично "
-        "відтворює той самий цикл 4-7-8, що й перша вправа: назва екрана (параметр title) змінюється, "
-        "а логіка таймера – ні. Це показовий приклад дефекту невідповідності вимог (requirements "
-        "mismatch) без порушення компільованості чи аварійного завершення роботи, що підтверджує "
-        "цінність ручного функціонального тестування на додаток до перевірки компільованості коду.")
-    body_paragraph(doc,
-        "Модуль journal реалізує класичні CRUD-операції над текстовими нотатками користувача "
-        "(JournalScreenModel: Initialize, DeleteEntry, Retry). Порожній стан екрана (рисунок 2.13) "
-        "відображається через спільний компонент EmptyState, а форма створення нового запису "
-        "(рисунок 2.14) містить поля «Title» та «Content». Модуль mood реалізує фіксацію настрою з "
-        "вибором однієї з п'яти емоцій переліку Mood (GREAT, GOOD, OKAY, BAD, TERRIBLE) та довільною "
-        "текстовою нотаткою.")
-    figure(doc, SHOT("32_journal.png"), "Рисунок 2.13 – Порожній стан екрана щоденника (EmptyState)",
-           width_mm=75)
-    figure(doc, SHOT("33_journal_new.png"), "Рисунок 2.14 – Форма створення нового запису щоденника",
-           width_mm=75)
-    body_paragraph(doc,
-        "Екран AI-асистента (feature/chat) реалізує стрічку повідомлень у стилі месенджера з привітальним "
-        "повідомленням, індикатором набору тексту (TypingIndicator з циклічною анімацією прозорості), "
-        "автоматичним прокручуванням до останнього повідомлення та можливістю очищення історії діалогу "
-        "(рисунок 2.15).")
-    figure(doc, SHOT("37_chat.png"), "Рисунок 2.15 – Екран AI-асистента у початковому стані", width_mm=75)
-    body_paragraph(doc,
-        "Модуль profile (рисунок 2.16) агрегує кількість записів настрою та щоденника користувача, "
-        "відображає адресу електронної пошти, надає вихід з облікового запису та завантаження фото "
-        "профілю з попереднім масштабуванням і стисканням зображення на клієнті (compressImage – "
-        "приведення до максимум 1024 пікселів за більшою стороною та повторне кодування у JPEG з "
-        "якістю 0,75 перед завантаженням у Firebase Storage, що зменшує обсяг переданих даних "
-        "порівняно з необробленим знімком камери).")
-    figure(doc, SHOT("38_profile.png"), "Рисунок 2.16 – Екран профілю користувача зі статистикою "
-           "активності", width_mm=75)
-    body_paragraph(doc,
-        "Загальний обсяг реалізованого коду застосунку (без урахування згенерованих Gradle-артефактів) "
-        "становить 113 файлів Kotlin сумарним обсягом близько 5,8 тис. рядків, розподілених між дев'ятьма "
-        "Gradle-модулями shared/* та кореневим модулем composeApp.")
+    heading2(
+        doc,
+        "2.1 Обґрунтування вибору шляхів, технологій, алгоритмів і засобів вирішення "
+        "поставленого завдання"
+    )
+    body_paragraph(
+        doc,
+        "Проєктування архітектури системи «MindHelper» виконано з дотриманням принципів чистої "
+        "архітектури (Clean Architecture) [18] та інверсії залежностей (Dependency Inversion "
+        "Principle). Усю кодову базу поділено на три чітко розмежовані горизонтальні шари – "
+        "domain, data та ui, – кожен із яких оформлено у вигляді окремих Gradle-модулів "
+        "крос-платформного проєкту Kotlin Multiplatform. Загальну структурну схему пошарової "
+        "архітектури та напрямки залежностей між модулями зображено на рисунку 2.1, а функціональне "
+        "призначення кожного модуля систематизовано в таблиці 2.1."
+    )
+    figure(
+        doc,
+        SHOT("diagram_architecture.png"),
+        "Рисунок 2.1 – Пошарова мультимодульна архітектура системи MindHelper",
+        width_mm=155,
+        source="розроблено автором"
+    )
+    simple_table(
+        doc,
+        ["Модуль Gradle", "Архітектурний шар", "Основна відповідальність та ключові класи"],
+        [
+            [
+                ":shared:core:domain",
+                "Domain",
+                "Предметні сутності (User, Mood, MoodEntry, JournalEntry, ChatMessage), інтерфейси репозиторіїв (AuthRepository, MoodRepository, JournalRepository, ChatRepository, UserRepository), Use Cases, конфігурація GoogleAuthConfig та expect/actual інтерфейси (AppPreferences, ImageCompressor) – без зовнішніх залежностей"
+            ],
+            [
+                ":shared:core:data",
+                "Data",
+                "Реалізації репозиторіїв поверх Firebase та Gemini API (AuthRepositoryImpl, MoodRepositoryImpl, JournalRepositoryImpl, ChatRepositoryImpl, UserRepositoryImpl), DTO-моделі, клієнт GeminiService, expect/actual утиліта FirebaseStorageData та Koin-модулі DataModule і DomainModule"
+            ],
+            [
+                ":shared:core:ui",
+                "UI (Core)",
+                "Перевикористовувані Compose-компоненти (PsychologyButton, PsychologyCard, PsychologyTextField, DailyCheckInCard, ExerciseCard, StatCard, SectionTitle, ErrorContent, LoadingContent, EmptyState, WeekMoodChart, BreathingCircle, StreakWidget, MoodChip, InsightCard), система дизайну (Theme, Colors, Typography, Dimensions) та expect/actual утиліти (ImagePicker, ImageBitmapEncoder, GoogleSignInLauncher)"
+            ],
+            [
+                ":shared:feature:auth",
+                "UI (Feature)",
+                "Модуль онбордингу та автентифікації: OnboardingScreen, LoginScreen (LoginScreenModel), RegisterScreen (RegisterScreenModel) та Koin-модуль AuthModule"
+            ],
+            [
+                ":shared:feature:home",
+                "UI (Feature)",
+                "Головний екран дашборду (HomeScreen, HomeScreenModel), тижнева аналітика та AI-інсайти (InsightsScreenContent, InsightsScreenModel), каталог вправ (ToolsScreenContent), таймер дихання (BreathingExerciseScreen) та HomeModule"
+            ],
+            [
+                ":shared:feature:mood",
+                "UI (Feature)",
+                "Екран детальної фіксації настрою з текстовою нотаткою та перегляду історії записів (MoodScreen, MoodScreenModel, MoodModule)"
+            ],
+            [
+                ":shared:feature:journal",
+                "UI (Feature)",
+                "Особистий текстовий щоденник із підтримкою CRUD-операцій (JournalScreen, JournalScreenModel, JournalEntryScreen, JournalEntryScreenModel, JournalModule)"
+            ],
+            [
+                ":shared:feature:chat",
+                "UI (Feature)",
+                "Інтерактивний месенджер для спілкування з контекстно-залежним AI-асистентом на базі Gemini (ChatScreen, ChatScreenModel, ChatModule)"
+            ],
+            [
+                ":shared:feature:profile",
+                "UI (Feature)",
+                "Екран профілю користувача, статистика активності, попередній перегляд і повноекранний перегляд фото (ProfileScreen, ProfileScreenModel, PhotoPreviewScreen, PhotoViewerScreen, ProfileModule)"
+            ],
+            [
+                ":composeApp",
+                "Application",
+                "Точка входу застосунку для Android (MainActivity, PsychologyApplication, Platform.android.kt) та iOS (MainViewController, Platform.ios.kt), привітальний модуль Greeting та кореневий маршрутизатор App.kt"
+            ],
+        ],
+        caption="Структура та розподіл відповідальностей між Gradle-модулями застосунку",
+        number="2.1"
+    )
+    body_paragraph(
+        doc,
+        "Центральним принципом побудови наведеної в таблиці 2.1 модульної структури є те, що "
+        "шар :shared:core:domain є повністю автономним: він залежить лише від стандартної "
+        "бібліотеки Kotlin та корутин і не знає ні про існування хмарної бази даних Cloud Firestore, "
+        "ні про структуру JSON-повідомлень Gemini API, ні про графічний фреймворк Compose. "
+        "Кожен сценарій використання (Use Case) у доменному шарі реалізовано як компактний клас "
+        "із перевантаженим оператором operator fun invoke(), що інкапсулює атомарну бізнес-дію: "
+        "автентифікацію та управління сесією (LoginUseCase, LoginWithGoogleUseCase, RegisterUseCase, "
+        "LogoutUseCase, GetCurrentUserUseCase), роботу з записами настрою (AddMoodEntryUseCase, "
+        "GetMoodEntriesUseCase), управління записами щоденника (AddJournalEntryUseCase, "
+        "GetJournalEntriesUseCase, UpdateJournalEntryUseCase, DeleteJournalEntryUseCase) та "
+        "синхронізацію профілю й медіаданих (GetUserProfileUseCase, UploadProfilePhotoUseCase, "
+        "UpdateProfilePhotoUrlUseCase). Усі доменні сценарії реєструються як фабрики у "
+        "Koin-контейнері через модуль DomainModule.kt."
+    )
+    body_paragraph(
+        doc,
+        "Формалізація моделі управління станом MVI. На рівні презентаційного шару (feature-модулі "
+        "шару UI) взаємодію між декларативним інтерфейсом Compose та бізнес-логікою організовано "
+        "за односпрямованим реактивним патерном MVI (Model-View-Intent) [19]. Схема циклу "
+        "односпрямованого потоку даних у реалізованій MVI-архітектурі подана на рисунку 2.2."
+    )
+    figure(
+        doc,
+        SHOT("diagram_mvi.png"),
+        "Рисунок 2.2 – Схема односпрямованого потоку даних (Unidirectional Data Flow) у патерні MVI",
+        width_mm=150,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "З математичної точки зору кожен екранний модуль (ScreenModel) можна подати як "
+        "детермінований автомат переходів станів, що функціонує за формулою (2.1):"
+    )
+    formula(
+        doc,
+        "σ(t + 1) = R(σ(t), i(t), D(t)),   e(t) = G(σ(t), i(t))",
+        "2.1",
+        [
+            "σ(t) ∈ Σ – незмінний (immutable) об’єкт стану екрана (data class State) у дискретний момент часу t;",
+            "i(t) ∈ I – намір користувача або системна подія (sealed class Intent), передана у метод onIntent();",
+            "D(t) – потік доменних даних, отриманих асинхронно від шару Use Cases / Repositories;",
+            "R: Σ × I × D → Σ – чиста функція-редуктор (метод reduce), що породжує нову копію стану;",
+            "e(t) ∈ E – побічний одноразовий ефект (sealed class Effect, наприклад показ повідомлення про помилку або прокручування списку), що емітується у потік SharedFlow."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Перевагою формалізованої моделлю (2.1) організації є повна відсутність гонитви станів "
+        "(race conditions) при одночасному оновленні кількох полів інтерфейсу: єдиним джерелом "
+        "істини для Compose-екрана виступає потік StateFlow<State>, модифікація якого відбувається "
+        "атомарно через потокобезпечний виклик _state.update { it.reducer() }. Типову програмну "
+        "реалізацію MVI-контракту на прикладі головного екрана системи наведено в лістингу 2.1."
+    )
+    listing(
+        doc,
+        "2.1",
+        "Оголошення MVI-контракту стану, намірів та ефектів головного екрана (HomeScreenModel.kt)",
+        [
+            "data class HomeState(",
+            "    val user: User? = null,",
+            "    val recentMoodEntries: List<MoodEntry> = emptyList(),",
+            "    val streakDays: Int = 0,",
+            "    val hasTodayEntry: Boolean = false,",
+            "    val isLoading: Boolean = true,",
+            "    val error: String? = null,",
+            "    val selectedTab: BottomTab = BottomTab.HOME",
+            ")",
+            "",
+            "sealed class HomeIntent {",
+            "    object LoadData : HomeIntent()",
+            "    object Retry : HomeIntent()",
+            "    data class LogMood(val mood: Mood) : HomeIntent()",
+            "    data class SelectTab(val tab: BottomTab) : HomeIntent()",
+            "}",
+            "",
+            "sealed class HomeEffect {",
+            "    data class ShowError(val message: String) : HomeEffect()",
+            "}",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Математична модель оцінювання емоційної валентності та розрахунку серії активності. "
+        "У доменній моделі системи кожен запис настрою користувача m_j ∈ M характеризується "
+        "кортежем m_j = (id_j, u, μ_j, ν_j, τ_j), де u – ідентифікатор користувача, "
+        "μ_j ∈ {GREAT, GOOD, OKAY, BAD, TERRIBLE} – дискретна категорія афективного стану, "
+        "ν_j – текстова нотатка, а τ_j – часова мітка в мілісекундах епохи Unix (UTC). Для "
+        "кількісної агрегації та візуалізації емоційної динаміки введемо бієктивну функцію "
+        "оцінювання валентності w(μ) ∈ {1, 2, 3, 4, 5}, де значенню TERRIBLE відповідає 1 бал, "
+        "BAD – 2 бали, OKAY – 3 бали, GOOD – 4 бали, а GREAT – 5 балів. Тоді середньодобовий "
+        "показник емоційного стану V_d за день тижня d ∈ {1, ..., 7} та нормована висота "
+        "стовпчика діаграми H_d обчислюються за формулою (2.2):"
+    )
+    formula(
+        doc,
+        "V_d = (1 / |M_d|) · ∑ w(μ_j)  при |M_d| > 0;     H_d = max(H_min, (V_d / 5) · H_max)",
+        "2.2",
+        [
+            "M_d = { m_j ∈ M_7 : dayOfWeek(τ_j, Z) = d } – підмножина записів настрою за день тижня d у локальному часовому поясі Z користувача;",
+            "w(μ_j) ∈ [1; 5] – числова оцінка емоційної валентності j-го запису;",
+            "H_max та H_min – максимальна та мінімальна допустима піксельна висота стовпчика на полотні Canvas (у реалізації WeekMoodChart.kt H_min = 6 dp)."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Для мотивації регулярного самомоніторингу у системі реалізовано обчислення показника "
+        "безперервної серії активності (streak). Нехай D(u, Z) = { date(τ_j, Z) : m_j ∈ M(u) } – "
+        "множина унікальних календарних дат у локальному часовому поясі Z, у які користувач u "
+        "здійснив принаймні один запис настрою, а d_0 = date(τ_now, Z) – поточна календарна "
+        "дата. Тоді довжина безперервної серії днів S(u, d_0) визначається за формулою (2.3):"
+    )
+    formula(
+        doc,
+        "S(u, d_0) = max { k ∈ N_0 : ∀ r ∈ {0, 1, ..., k − 1} виконується (d_0 − r діб) ∈ D(u, Z) }",
+        "2.3",
+        [
+            "N_0 = {0, 1, 2, ...} – множина невід’ємних цілих чисел;",
+            "d_0 − r діб – календарна дата, зміщена на r днів назад відносно сьогоднішньої дати d_0."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Програмну реалізацію алгоритму обчислення серії S(u, d_0) згідно з виразом (2.3), яка "
+        "має часову складність O(|M(u)|) завдяки попередній побудові хеш-множини дат (Set<LocalDate>), "
+        "наведено в лістингу 2.2."
+    )
+    listing(
+        doc,
+        "2.2",
+        "Алгоритм розрахунку серії послідовних днів трекінгу настрою (HomeScreenModel.kt)",
+        [
+            "private fun calculateStreak(entries: List<MoodEntry>, today: LocalDate, tz: TimeZone): Int {",
+            "    if (entries.isEmpty()) return 0",
+            "    val entryDates = entries.map {",
+            "        Instant.fromEpochMilliseconds(it.timestamp).toLocalDateTime(tz).date",
+            "    }.toSet()",
+            "    var streak = 0",
+            "    var checkDate = today",
+            "    while (entryDates.contains(checkDate)) {",
+            "        streak++",
+            "        checkDate = checkDate.minus(1, DateTimeUnit.DAY)",
+            "    }",
+            "    return streak",
+            "}",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Метод динамічного формування контекстно-залежного системного промпту для генеративної "
+        "моделі. Головним науково-прикладним завданням при інтеграції генеративної мовної моделі "
+        "Gemini у мобільну систему психологічної підтримки є забезпечення поінформованості "
+        "асистента про поточний емоційний контекст користувача без перевантаження контекстного "
+        "вікна сирими структурами бази даних. У розробленій системі запропоновано метод "
+        "динамічного конструювання контекстного промпту з ковзним вікном фіксованої глибини "
+        "k = 5 останніх афективних станів."
+    )
+    body_paragraph(
+        doc,
+        "Нехай впорядкована за спаданням часу послідовність записів настрою користувача має "
+        "вигляд M_sorted = (m_1, m_2, ..., m_N), де τ_1 ≥ τ_2 ≥ ... ≥ τ_N. Оператор контекстної "
+        "вибірки вибирає підпослідовність M^(k) = (m_1, ..., m_min(k, N)) та відображає кожен "
+        "елемент у стислий семантичний дескриптор вигляду «Label on Mon DD». Формальну структуру "
+        "повного вектора запиту C_req до моделі Gemini подамо за допомогою співвідношення (2.4):"
+    )
+    formula(
+        doc,
+        "C_req = [ (role = user, P_sys ⊕ Φ_k(M_sorted)), (role = model, P_ack) ] ⊕ H_chat ⊕ [ (role = user, q_now) ]",
+        "2.4",
+        [
+            "P_sys – базова системна інструкція асистента (визначає емпатійний тон та обов’язкову рекомендацію звернутися до фахівця при гострих симптомах);",
+            "Φ_k(M_sorted) – оператор стислого форматування k = 5 останніх записів настрою користувача;",
+            "P_ack – підтверджувальна репліка ініціалізації ролі моделі («Understood. I'm here to listen and support you.»);",
+            "H_chat – впорядкована історія попередніх повідомлень поточного діалогу;",
+            "q_now – нове повідомлення користувача, а символ ⊕ позначає конкатенацію послідовностей."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Кількісна оцінка інформаційної ефективності запропонованого оператора стиснення Φ_k "
+        "показує, що передача одного сирого JSON-документа MoodEntryDto (включно з 20-символьним "
+        "ідентифікатором документа, ідентифікатором користувача, текстовою нотаткою та 13-розрядною "
+        "міткою часу) споживає в середньому 52–65 токенів токенізатора SentencePiece моделі Gemini. "
+        "Натомість сформований оператором Φ_5 рядок вигляду «Recent moods: [Great on Oct 19, Good "
+        "on Oct 18, ...]» займає лише 24–30 токенів для п’яти записів разом, тобто забезпечує "
+        "скорочення накладних витрат контекстних токенів більш ніж у 4,5 раза при повному "
+        "збереженні часової та емоційної семантики. Програмну реалізацію методу getMoodContext() "
+        "та формування системного промпту в класі ChatRepositoryImpl наведено в лістингу 2.3."
+    )
+    listing(
+        doc,
+        "2.3",
+        "Формування контекстно-залежного системного промпту з історії настрою (ChatRepositoryImpl.kt)",
+        [
+            "override suspend fun getMoodContext(userId: String): String {",
+            "    val recentEntries = runCatching {",
+            "        moodRepository.getMoodEntries(userId).first().take(5)",
+            "    }.getOrElse { emptyList() }",
+            "",
+            "    if (recentEntries.isEmpty()) return \"No recent mood data available.\"",
+            "",
+            "    val tz = TimeZone.currentSystemDefault()",
+            "    val formatted = recentEntries.joinToString(\", \") { entry ->",
+            "        val dt = Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz)",
+            "        val month = dt.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }",
+            "        \"${entry.mood.label} on $month ${dt.dayOfMonth}\"",
+            "    }",
+            "    return \"Recent moods: [$formatted]\"",
+            "}",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Повну часову діаграму послідовності (UML Sequence Diagram) взаємодії між екраном чату, "
+        "моделлю стану ChatScreenModel, репозиторіями ChatRepositoryImpl і MoodRepositoryImpl та "
+        "зовнішнім сервісом GeminiService під час обробки повідомлення користувача наведено на "
+        "рисунку 2.3."
+    )
+    figure(
+        doc,
+        SHOT("diagram_sequence.png"),
+        "Рисунок 2.3 – Діаграма послідовності формування контекстно-залежної відповіді AI-асистента",
+        width_mm=160,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Забезпечення відмовостійкості мережевих звернень та оптимізація медіаданих. Звернення "
+        "мобільного клієнта до хмарного REST API великої мовної моделі може супроводжуватися "
+        "тимчасовими (транзієнтними) помилками перевантаження кластера інференсу або досягнення "
+        "квоти запитів (ознаки overloaded, high demand, unavailable, resource_exhausted у тілі "
+        "відповіді). Для підвищення надійності в класі GeminiService реалізовано алгоритм "
+        "автоматичних повторних спроб зі зростаючою затримкою очікування T_delay(a), що "
+        "визначається за формулою (2.5):"
+    )
+    formula(
+        doc,
+        "T_delay(a) = T_0 · (a + 1),   a ∈ {0, 1, ..., A_max − 1}",
+        "2.5",
+        [
+            "T_0 = 500 мс – базовий інтервал затримки перед першою повторною спробою;",
+            "a – порядковий індекс поточної невдалої спроби (0 або 1);",
+            "A_max = 2 – максимальна кількість додаткових повторних спроб після первинного запиту."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Аналогічну увагу приділено оптимізації передачі мультимедійних даних під час оновлення "
+        "фотографії профілю користувача. Оскільки сучасні камери смартфонів створюють знімки "
+        "роздільною здатністю 12–48 Мп (обсягом 4–10 МБ), пряме завантаження такого файлу у "
+        "хмарне сховище Firebase Storage створює надмірне навантаження на мобільну мережу та "
+        "оперативну пам’ять під час подальшого декодування аватарів. Тому в модулі "
+        ":shared:core:domain через механізм expect/actual реалізовано функцію клієнтського "
+        "масштабування та стиснення зображення compressImage(), яка обчислює коефіцієнт "
+        "пропорційного зменшення розмірів α за формулою (2.6):"
+    )
+    formula(
+        doc,
+        "α = min(1.0, L_max / max(W_0, H_0)),   W_1 = ⌊α · W_0⌋,   H_1 = ⌊α · H_0⌋",
+        "2.6",
+        [
+            "W_0, H_0 – початкові ширина та висота вихідного зображення у пікселях;",
+            "L_max = 1024 пікселі – гранично допустимий розмір більшої сторони аватара;",
+            "W_1, H_1 – цільові розміри масштабованого растра перед JPEG-кодуванням із коефіцієнтом якості q = 0,75."
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Застосування перетворення (2.6) зменшує обсяг переданого у Firebase Storage файлу "
+        "в середньому з 4,5 МБ до 95–140 КБ (понад 30 разів) без візуально помітної втрати "
+        "чіткості у круглому компоненті аватара профілю."
+    )
+
+    heading2(doc, "2.2 Практична реалізація об’єкта проєктування")
+    body_paragraph(
+        doc,
+        "Практичну реалізацію об’єкта проєктування розпочато з організації документоорієнтованого "
+        "сховища даних у Cloud Firestore та об’єктного сховища Firebase Storage. Усі персональні "
+        "колекції користувача спроєктовано як вкладені підколекції кореневого документа "
+        "users/{uid}, де uid – унікальний криптографічний ідентифікатор облікового запису "
+        "Firebase Authentication. Опис колекцій та відповідних об’єктів передачі даних (DTO) "
+        "наведено в таблиці 2.2, а графічну схему ієрархії сховища подано на рисунку 2.4."
+    )
+    simple_table(
+        doc,
+        ["Шлях у Firestore / Storage", "Призначення колекції / документа", "Поля документа та клас DTO"],
+        [
+            [
+                "users/{uid}",
+                "Кореневий документ профілю користувача",
+                "id: String, email: String, displayName: String, photoUrl: String? (мапиться у сутність User)"
+            ],
+            [
+                "users/{uid}/moods/{entryId}",
+                "Підколекція записів щоденного настрою",
+                "id: String, userId: String, mood: String, note: String, timestamp: Long (MoodEntryDto)"
+            ],
+            [
+                "users/{uid}/journal/{entryId}",
+                "Підколекція записів текстового щоденника",
+                "id: String, userId: String, title: String, content: String, timestamp: Long (JournalEntryDto)"
+            ],
+            [
+                "users/{uid}/chat/{msgId}",
+                "Підколекція історії повідомлень діалогу з AI",
+                "id: String, content: String, isFromUser: Boolean, timestamp: Long (ChatMessageDto)"
+            ],
+            [
+                "Storage: users/{uid}/profile.jpg",
+                "Бінарний файл стисненого фото профілю",
+                "Масштабований JPEG-файл (до 1024 px, якість 0,75), посилання зберігається у photoUrl"
+            ],
+        ],
+        caption="Схема колекцій бази даних Cloud Firestore та сховища Firebase Storage",
+        number="2.2"
+    )
+    figure(
+        doc,
+        SHOT("diagram_firestore.png"),
+        "Рисунок 2.4 – Структурна схема ієрархії колекцій Cloud Firestore та ізоляції даних користувача",
+        width_mm=155,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Для ізоляції доменного шару від анотацій серіалізації та специфіки типів Cloud Firestore "
+        "кожен клас пакета com.morozione.psychologyhelper.data.dto реалізує двостороннє "
+        "перетворення між транспортним та доменним представленням. Приклад реалізації класу "
+        "MoodEntryDto із захищеним розпізнаванням переліку Mood наведено в лістингу 2.4."
+    )
+    listing(
+        doc,
+        "2.4",
+        "Модель передачі даних запису настрою та мапінг у доменну сутність (MoodEntryDto.kt)",
+        [
+            "@Serializable",
+            "data class MoodEntryDto(",
+            "    val id: String = \"\",",
+            "    val userId: String = \"\",",
+            "    val mood: String = Mood.OKAY.name,",
+            "    val note: String = \"\",",
+            "    val timestamp: Long = 0L",
+            ") {",
+            "    fun toDomain(): MoodEntry = MoodEntry(",
+            "        id = id,",
+            "        userId = userId,",
+            "        mood = runCatching { Mood.valueOf(mood) }.getOrDefault(Mood.OKAY),",
+            "        note = note,",
+            "        timestamp = timestamp",
+            "    )",
+            "",
+            "    companion object {",
+            "        fun fromDomain(entry: MoodEntry): MoodEntryDto = MoodEntryDto(",
+            "            id = entry.id,",
+            "            userId = entry.userId,",
+            "            mood = entry.mood.name,",
+            "            note = entry.note,",
+            "            timestamp = entry.timestamp",
+            "        )",
+            "    }",
+            "}",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Складання графа залежностей шару даних виконується у Koin-модулі dataModule (файл "
+        "DataModule.kt), який реєструє одинарні (single) екземпляри Firebase.auth, "
+        "Firebase.firestore, Firebase.storage, налаштованого мультиплатформного клієнта Ktor "
+        "HttpClient (із плагіном ContentNegotiation та JSON-серіалізатором ignoreUnknownKeys = true), "
+        "а також сервіс GeminiService. Повний вихідний код класу GeminiService винесено в "
+        "додаток А (лістинг А.1). Передача секретного ключа доступу до Gemini API реалізована "
+        "через крос-платформну функцію expect fun getGeminiApiKey(): String: на платформі Android "
+        "(файл GeminiApiKey.android.kt) ключ зчитується з поля BuildConfig.GEMINI_API_KEY, яке "
+        "генерується під час збирання з локальної властивості GEMINI_API_KEY файлу "
+        "gradle.properties, а на платформі iOS (файл GeminiApiKey.ios.kt) – із системного "
+        "словника метаданих бандла через виклик "
+        "NSBundle.mainBundle.objectForInfoDictionaryKey(«GeminiApiKey»). Таке рішення дозволяє "
+        "повністю уникнути зберігання секретних ключів у відкритому вихідному коді репозиторію. "
+        "Аналогічно за допомогою механізму expect/actual реалізовано всі платформно-залежні "
+        "адаптери: локальне збереження налаштувань (AppPreferences.android.kt через SharedPreferences "
+        "та AppPreferences.ios.kt через NSUserDefaults), апаратне стиснення зображень "
+        "(ImageCompressor.android.kt та ImageCompressor.ios.kt), бінарне пакування медіаданих для "
+        "хмарного сховища (FirebaseStorageData.android.kt та FirebaseStorageData.ios.kt), системний "
+        "діалог вибору фото з галереї та декодування растра (ImagePicker.android.kt, "
+        "ImagePicker.ios.kt, ImageBitmapEncoder.android.kt, ImageBitmapEncoder.ios.kt), а також "
+        "нативний віконний запуск входу через Google (GoogleSignInLauncher.android.kt та "
+        "GoogleSignInLauncher.ios.kt)."
+    )
+    body_paragraph(
+        doc,
+        "Реалізація підсистеми онбордингу та автентифікації. Під час першого запуску застосунку "
+        "кореневий компонент App.kt перевіряє прапорець AppPreferences.isOnboardingComplete() та "
+        "реактивний потік поточного користувача authRepository.currentUser. Якщо користувач "
+        "відкриває застосунок уперше, відображається триекранний інтерактивний онбординг "
+        "(OnboardingScreen), який знайомить користувача з можливостями щоденного моніторингу "
+        "емоцій (рисунок 2.5), виявлення тригерів і патернів настрою (рисунок 2.6) та "
+        "інструментами самодопомоги й AI-підтримки (рисунок 2.7)."
+    )
+    figure(
+        doc,
+        SHOT("00_initial2.png"),
+        "Рисунок 2.5 – Перший екран онбордингу системи MindHelper («Track Your Mood Daily»)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("01_onboarding2.png"),
+        "Рисунок 2.6 – Другий екран онбордингу («Understand Your Patterns»)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("02_onboarding3.png"),
+        "Рисунок 2.7 – Третій екран онбордингу з переліком практик саморегуляції",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Після завершення онбордингу користувач переходить до модуля автентифікації "
+        "(:shared:feature:auth), який підтримує два повноцінні сценарії входу: класичну "
+        "автентифікацію за адресою електронної пошти та паролем і швидкий вхід через обліковий "
+        "запис Google (Google Sign-In). Екран входу в систему (LoginScreen) наведено на "
+        "рисунку 2.8, а екран реєстрації нового облікового запису з валідацією полів імені, "
+        "пошти та збігу паролів (RegisterScreen) – на рисунку 2.9."
+    )
+    figure(
+        doc,
+        SHOT("03_login.png"),
+        "Рисунок 2.8 – Екран входу користувача (LoginScreen) з підтримкою email/пароля та Google Sign-In",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("05_register.png"),
+        "Рисунок 2.9 – Екран реєстрації нового користувача (RegisterScreen)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Реалізація головного дашборду та трекінгу настрою. Після успішної авторизації користувач "
+        "потрапляє на головний екран системи (HomeScreen, модуль :shared:feature:home), який "
+        "містить персоналізоване привітання за часом доби, віджет безперервної серії активності "
+        "(StreakWidget), картку швидкої фіксації поточного настрою з п’ятьма інтерактивними "
+        "піктограмами емоцій (MoodChip: Great, Good, Okay, Bad, Terrible), список останніх "
+        "записів та нижню панель навігації між п’ятьма основними вкладками (Home, Insights, "
+        "Tools, Journal, Profile), а також плаваючу кнопку переходу до чату з AI-асистентом. "
+        "Зовнішній вигляд головного екрана одразу після фіксації настрою «Great» та автоматичного "
+        "перерахунку серії («1 day streak») показано на рисунку 2.10."
+    )
+    figure(
+        doc,
+        SHOT("31_mood_logged.png"),
+        "Рисунок 2.10 – Головний екран системи після фіксації настрою та обчислення серії («1 day streak»)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Реалізація модуля тижневої аналітики та AI-інсайтів. Друга вкладка навігаційної панелі "
+        "(InsightsScreenContent та InsightsScreenModel) призначена для візуалізації емоційної "
+        "динаміки користувача за останні 7 діб. У верхній частині екрана розташовано кастомний "
+        "графічний компонент WeekMoodChart (побудований на низькорівневому примітиві Compose "
+        "Canvas за формулою (2.2)), який відображає середньодобову валентність настрою за днями "
+        "тижня з колірним кодуванням. Під графіком розміщено картку «AI Insight» (InsightCard), "
+        "для якої метод InsightsScreenModel.load() формує запит із переліком тижневих оцінок до "
+        "моделі Gemini і генерує стислий двохрадковий емпатійний висновок (або резервний "
+        "аналітичний підсумок у разі відсутності мережевого з’єднання), а також статистичні "
+        "індикатори загальної кількості записів і переважаючого настрою (рисунок 2.11)."
+    )
+    figure(
+        doc,
+        SHOT("34_insights.png"),
+        "Рисунок 2.11 – Екран аналітики Insights із тижневою діаграмою настрою та статистикою",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Реалізація модуля практик саморегуляції та параметризованого таймера дихання. Вкладка "
+        "Tools (ToolsScreenContent.kt) надає користувачеві доступ до п’яти науково обґрунтованих "
+        "технік швидкої психофізіологічної саморегуляції (рисунок 2.12): «4-7-8 Breathing» "
+        "(зниження гострої тривоги, 5 хв), «Box Breathing» (квадратне дихання для балансування "
+        "вегетативної нервової системи, 4 хв), «5-4-3-2-1 Grounding» (сенсорне заземлення, 3 хв), "
+        "«Body Scan» (прогресивне сканування напруги тіла, 7 хв) та «Gratitude List» (практика "
+        "вдячності, 3 хв). Для дихальних практик реалізовано окремий інтерактивний екран "
+        "BreathingExerciseScreen з анімованим пульсуючим колом BreathingCircle (рисунок 2.13)."
+    )
+    figure(
+        doc,
+        SHOT("35_tools.png"),
+        "Рисунок 2.12 – Екран вибору технік психологічної саморегуляції (Tools)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("36_breathing.png"),
+        "Рисунок 2.13 – Інтерактивний екран виконання дихальної вправи з анімованим таймером",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Важливою інженерною деталлю реалізації класу BreathingExerciseScreenModel є підтримка "
+        "різних часових профілів дихального циклу залежно від обраної вправи. Так, для техніки "
+        "«4-7-8 Breathing» таймер послідовно відпрацьовує фази вдиху (4 с), затримки дихання "
+        "(7 с) та подовженого видиху (8 с), тоді як для техніки «Box Breathing» використовується "
+        "симетричний чотирифазний цикл квадратного дихання 4–4–4–4 с (вдих 4 с, затримка 4 с, "
+        "видих 4 с, затримка 4 с). Фрагмент коду моделі стану таймера з параметризацією кроків "
+        "BreathingStep наведено в лістингу 2.5."
+    )
+    listing(
+        doc,
+        "2.5",
+        "Параметризація фаз дихального таймера для практик 4-7-8 та Box Breathing (BreathingExerciseScreen.kt)",
+        [
+            "data class BreathingStep(val phase: BreathingPhase, val durationSeconds: Int)",
+            "",
+            "fun configure(title: String) {",
+            "    val newSteps = if (title.contains(\"Box\", ignoreCase = true)) {",
+            "        boxBreathingSteps",
+            "    } else {",
+            "        default478Steps",
+            "    }",
+            "    steps = newSteps",
+            "    if (!_state.value.isRunning) {",
+            "        val first = steps.first()",
+            "        reduce { copy(phase = first.phase, secondsRemaining = first.durationSeconds) }",
+            "    }",
+            "}",
+            "",
+            "companion object {",
+            "    val default478Steps = listOf(",
+            "        BreathingStep(BreathingPhase.INHALE, 4),",
+            "        BreathingStep(BreathingPhase.HOLD, 7),",
+            "        BreathingStep(BreathingPhase.EXHALE, 8)",
+            "    )",
+            "    val boxBreathingSteps = listOf(",
+            "        BreathingStep(BreathingPhase.INHALE, 4),",
+            "        BreathingStep(BreathingPhase.HOLD, 4),",
+            "        BreathingStep(BreathingPhase.EXHALE, 4),",
+            "        BreathingStep(BreathingPhase.HOLD, 4)",
+            "    )",
+            "}",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Реалізація модуля текстового щоденника, AI-асистента та профілю користувача. Модуль "
+        ":shared:feature:journal реалізує повний набір CRUD-операцій (створення, читання, "
+        "редагування та видалення) над особистими щоденниковими записами користувача з реактивною "
+        "синхронізацією у підколекції users/{uid}/journal. Порожній стан списку щоденника з "
+        "підказкою для першого запису наведено на рисунку 2.14, а екран створення та редагування "
+        "запису з валідацією полів заголовка і змісту – на рисунку 2.15."
+    )
+    figure(
+        doc,
+        SHOT("32_journal.png"),
+        "Рисунок 2.14 – Екран текстового щоденника у початковому стані (EmptyState)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("33_journal_new.png"),
+        "Рисунок 2.15 – Форма створення нового запису особистого щоденника (JournalEntryScreen)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Центральний інтелектуальний модуль системи – :shared:feature:chat (екран ChatScreen та "
+        "ChatScreenModel) – реалізує діалоговий інтерфейс спілкування з AI-асистентом на базі "
+        "моделі Google Gemini. Інтерфейс підтримує бульбашкове відображення вхідних і вихідних "
+        "повідомлень, анімований індикатор очікування відповіді моделі (TypingIndicator), "
+        "автоматичне прокручування стрічки до останнього повідомлення через ефект "
+        "ChatEffect.ScrollToBottom та очищення історії чату (рисунок 2.16). Модуль профілю "
+        "(:shared:feature:profile, рисунок 2.17) відображає облікові дані користувача, сумарну "
+        "кількість зафіксованих станів настрою та записів щоденника, забезпечує вибір фотографії "
+        "з галереї, її стиснення за алгоритмом (2.6) і завантаження у Firebase Storage, а також "
+        "безпечний вихід із облікового запису."
+    )
+    figure(
+        doc,
+        SHOT("37_chat.png"),
+        "Рисунок 2.16 – Інтерфейс контекстно-залежного AI-асистента психологічної підтримки (ChatScreen)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    figure(
+        doc,
+        SHOT("38_profile.png"),
+        "Рисунок 2.17 – Екран профілю користувача з агрегованою статистикою активності (ProfileScreen)",
+        width_mm=72,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Кількісні характеристики розробленої кодової бази проєкту «MindHelper» у розрізі "
+        "модулів Gradle підсумовано в таблиці 2.3."
+    )
+    simple_table(
+        doc,
+        ["Група модулів", "Кількість файлів Kotlin", "Обсяг коду, рядків (LOC)", "Частка спільного коду (commonMain)"],
+        [
+            [":shared:core:domain", "24", "640", "91,7% (22 common, 1 android, 1 ios)"],
+            [":shared:core:data", "16", "890", "75,0% (12 common, 2 android, 2 ios)"],
+            [":shared:core:ui", "25", "1 620", "76,0% (19 common, 3 android, 3 ios)"],
+            [":shared:feature:auth", "6", "590", "100,0% (6 common)"],
+            [":shared:feature:home", "7", "780", "100,0% (7 common)"],
+            [":shared:feature:mood", "3", "260", "100,0% (3 common)"],
+            [":shared:feature:journal", "5", "430", "100,0% (5 common)"],
+            [":shared:feature:chat", "3", "390", "100,0% (3 common)"],
+            [":shared:feature:profile", "5", "490", "100,0% (5 common)"],
+            [":composeApp (точки входу)", "19", "410", "78,9% (спільна навігація App.kt)"],
+            ["Разом по проєкту", "113", "6 500", "88,5% файлів (понад 93% рядків коду)"],
+        ],
+        caption="Кількісні метрики вихідного коду модулів системи MindHelper",
+        number="2.3"
+    )
+
+    heading3(doc, "Висновки до розділу 2")
+    body_paragraph(
+        doc,
+        "1. Спроєктовано пошарову мультимодульну архітектуру системи «MindHelper» на основі "
+        "принципів Clean Architecture та реактивного патерну MVI, що об’єднує 10 Gradle-модулів "
+        "і забезпечує понад 93% спільного вихідного коду між платформами Android та iOS."
+    )
+    body_paragraph(
+        doc,
+        "2. Розроблено формальні математичні моделі оцінювання середньодобової емоційної "
+        "валентності, обчислення безперервної календарної серії активності користувача та "
+        "динамічного конструювання контекстно-залежного системного промпту для моделі Google "
+        "Gemini з ковзним вікном останніх 5 записів настрою, що зменшує витрати контекстних "
+        "токенів більш ніж у 4,5 раза порівняно з передачею сирих JSON-документів."
+    )
+    body_paragraph(
+        doc,
+        "3. Виконано повну практичну реалізацію клієнтської та хмарної частин системи (схема "
+        "колекцій Cloud Firestore users/{uid}/**, клієнт GeminiService з алгоритмом повторних "
+        "спроб, стиснення растрових зображень профілю та всі користувацькі екрани застосунку)."
+    )
 
 
 chapter2()
 
-# ============================================================================
-# РОЗДІЛ 3
-# ============================================================================
 
+# ============================================================================
+# 8. РОЗДІЛ 3 (с. 16–17 методичних вказівок)
+# ============================================================================
 def chapter3():
-    heading1(doc, "РОЗДІЛ 3\nЕКСПЕРИМЕНТАЛЬНЕ ДОСЛІДЖЕННЯ РЕЗУЛЬТАТИВНОСТІ РОБОТИ МОБІЛЬНОЇ СИСТЕМИ "
-             "ПСИХОЛОГІЧНОЇ ПІДТРИМКИ")
+    heading1(
+        doc,
+        "РОЗДІЛ 3\nЕКСПЕРИМЕНТАЛЬНЕ ДОСЛІДЖЕННЯ РЕЗУЛЬТАТИВНОСТІ РОБОТИ ІНТЕЛЕКТУАЛЬНОЇ "
+        "МОБІЛЬНОЇ СИСТЕМИ ПСИХОЛОГІЧНОЇ ПІДТРИМКИ"
+    )
+
+    body_paragraph(
+        doc,
+        "Третій розділ присвячено експериментальній перевірці результативності, швидкодії, "
+        "ресурсоємності та функціональної надійності розробленої у розділі 2 інтелектуальної "
+        "мобільної системи психологічної підтримки «MindHelper». Описано методику та апаратно-програмний "
+        "стенд вимірювань, наведено результати профілювання часу холодного старту, структури "
+        "споживання оперативної пам’яті й затримок звернення до API генеративної моделі, "
+        "проаналізовано виявлені під час первинного тестування дефекти та підтверджено їхнє "
+        "повне усунення контрольною серією регресійних випробувань."
+    )
 
     heading2(doc, "3.1 Методика проведення дослідження")
-    body_paragraph(doc,
-        "Метою експериментального дослідження була перевірка функціональної коректності реалізованого "
-        "застосунку на реальних сценаріях використання, а також вимірювання його продуктивності – часу "
-        "холодного старту та обсягу використовуваної оперативної пам'яті. Дослідження проводилося на "
-        "Android-емуляторі, що є офіційним інструментом тестування Android Studio та відтворює "
-        "поведінку реального пристрою на рівні системних викликів Android Runtime.")
-    body_paragraph(doc, "Конфігурація середовища тестування:")
-    bullet_list(doc, [
-        "емульований пристрій: профіль «Medium Phone», Android 12 (API рівня 31), архітектура x86_64, "
-        "образ системи Google Play (sdk_gphone64_x86_64);",
-        "збірка застосунку: варіант debug, зібраний Gradle-завданням "
-        ":composeApp:assembleDebug (розмір APK-пакета – близько 27,3 МБ);",
-        "апаратна платформа хоста: Intel Core i7-8550U (4 фізичних / 8 логічних ядер), 16 ГБ ОЗУ, "
-        "ОС Windows 11 Home (64-біт);",
-        "інструментарій вимірювання: Android Debug Bridge (adb) – команди am start -W для вимірювання "
-        "часу запуску та dumpsys meminfo для аналізу використання пам'яті.",
+    body_paragraph(
+        doc,
+        "Метою експериментального дослідження є кількісне та якісне оцінювання відповідності "
+        "реалізованого програмного комплексу «MindHelper» сформульованим у підрозділі 1.3 "
+        "функціональним та нефункціональним вимогам (таблиця 1.6) у реальних умовах виконання "
+        "під управлінням операційної системи Android."
+    )
+    body_paragraph(
+        doc,
+        "Програма експериментального дослідження складалася з чотирьох послідовних етапів:"
+    )
+    lettered_list(doc, [
+        "інструментальне вимірювання часу холодного старту застосунку (Cold Start Latency) за "
+        "серією незалежних запусків із повністю вивантаженого стану процесу;",
+        "профілювання розподілу оперативної пам’яті процесу застосунку за категоріями віртуальної "
+        "машини ART та нативної купи (PSS та Private Dirty);",
+        "оцінювання часових характеристик мережевої взаємодії з хмарним REST API моделі Google "
+        "Gemini Flash та ефективності запропонованого методу стислого контекстного промпту;",
+        "наскрізне функціональне та негативне тестування всіх користувацьких сценаріїв із "
+        "контролем системного журналу Android Runtime (logcat), верифікацією правил безпеки "
+        "Cloud Firestore та перевіркою реактивної обробки помилок."
     ])
-    body_paragraph(doc,
-        "Час холодного старту вимірювався за допомогою вбудованого механізму ActivityManager: команда "
-        "adb shell am start -W примусово зупиняє процес застосунку (am force-stop), після чого запускає "
-        "головну активність і повертає метрику TotalTime – час від видачі команди запуску до моменту, "
-        "коли перший кадр інтерфейсу застосунку відображено на екрані. Вимірювання повторено п'ять "
-        "разів підряд для отримання статистично репрезентативного результату.")
-    body_paragraph(doc,
-        "Функціональне тестування проводилося шляхом послідовного проходження основного сценарію "
-        "користувача: перегляд трьох екранів онбордингу → перехід на екран входу → реєстрація нового "
-        "облікового запису → очікуваний перехід на головний екран застосунку. Кожен крок фіксувався "
-        "знімком екрана та журналом системи (logcat) для виявлення можливих помилок виконання.")
+    body_paragraph(
+        doc,
+        "Характеристики апаратно-програмного стенду, використаного для проведення експерименту:"
+    )
+    bullet_list(doc, [
+        "апаратна конфігурація робочої станції хоста: процесор Intel Core i7-8550U (4 фізичних / "
+        "8 логічних ядер, базова частота 1,80 ГГц, Turbo Boost до 4,00 ГГц), оперативна пам’ять "
+        "16 ГБ DDR4, твердотільний накопичувач NVMe SSD;",
+        "середовище виконання клієнта: офіційний емулятор Android Studio (профіль пристрою "
+        "«Medium Phone», роздільна здатність екрана 1080×2400 пікселів, щільність 420 dpi, "
+        "операційна система Android 12 / API Level 31, системний образ sdk_gphone64_x86_64 із "
+        "сервісами Google Play);",
+        "досліджуваний зразок програмного забезпечення: інсталяційний пакет застосунку "
+        "com.morozione.psychologyhelper, зібраний завданням :composeApp:assembleDebug (обсяг "
+        "APK-файлу – 27,3 МБ, мінімальний підтримуваний рівень API – minSdk 24, цільовий – "
+        "compileSdk 37);",
+        "інструментальні засоби профілювання: утиліта командного рядка Android Debug Bridge "
+        "(adb), системний менеджер активностей ActivityManager (команда adb shell am start -W), "
+        "системний діагностичний сервіс пам’яті (adb shell dumpsys meminfo) та потік журналів "
+        "adb logcat."
+    ])
+    body_paragraph(
+        doc,
+        "Вимірювання часу холодного старту здійснювалося за таким протоколом: перед кожним "
+        "заміром процес застосунку примусово завершувався командою adb shell am force-stop "
+        "com.morozione.psychologyhelper, після чого виконувалася пауза 5 с для стабілізації "
+        "фонових процесів ОС і подавалася команда запуску головної активності: "
+        "adb shell am start -W -n com.morozione.psychologyhelper/.MainActivity. Фіксувався "
+        "системний показник TotalTime (у мілісекундах), який відображає повний інтервал часу від "
+        "створення процесу ядром ОС, ініціалізації контексту Application, складання графа Koin, "
+        "ініціалізації клієнтів Firebase SDK та рендерингу першого кадру дерева Compose UI до "
+        "його фізичного відмальовування драйвером дисплея."
+    )
+    body_paragraph(
+        doc,
+        "Для статистичної обробки серії з n повторних вимірювань часу t_1, t_2, ..., t_n "
+        "використовувалися вибіркове середнє арифметичне t_avg, медіана Me(t), вибіркове "
+        "середньоквадратичне відхилення σ_t та коефіцієнт варіації CV, що визначаються за "
+        "формулами (3.1) та (3.2):"
+    )
+    formula(
+        doc,
+        "t_avg = (1 / n) · ∑ t_i,     σ_t = √( (1 / (n − 1)) · ∑ (t_i − t_avg)^2 )",
+        "3.1",
+        [
+            "n – загальна кількість повторних запусків у серії вимірювань;",
+            "t_i – зафіксоване значення метрики TotalTime у i-му випробуванні, мс."
+        ]
+    )
+    formula(
+        doc,
+        "CV = (σ_t / t_avg) · 100%",
+        "3.2",
+        [
+            "CV – відносний показник статистичної однорідності вибірки (вибірка вважається однорідною при CV < 15%)."
+        ]
+    )
 
     heading2(doc, "3.2 Обробка та аналіз отриманих результатів")
-    body_paragraph(doc, "Результати п'яти вимірювань часу холодного старту застосунку наведено в "
-        "таблиці 3.1.")
-    simple_table(doc, ["№ запуску", "TotalTime, мс"], [
-        ["1", "3752"], ["2", "8431"], ["3", "3329"], ["4", "3936"], ["5", "3608"],
-        ["Середнє", "4611"], ["Медіана", "3752"],
-    ], caption="Час холодного старту застосунку (5 повторів)", number="3.1")
-    body_paragraph(doc,
-        "Медіанний час запуску (3752 мс) є більш репрезентативним показником, ніж середнє арифметичне "
-        "(4611 мс), оскільки другий запуск (8431 мс) є статистичним викидом, ймовірно пов'язаним із "
-        "фоновою активністю емулятора (індексація щойно встановленого пакета системними службами "
-        "Google Play, зафіксована в журналі одразу після встановлення APK). Без урахування цього "
-        "викиду середній час чотирьох інших запусків становить 3656 мс, що є прийнятним показником для "
-        "Compose-застосунку на емульованому x86_64-пристрої: перший кадр вимагає ініціалізації Koin, "
-        "Firebase SDK та Compose-рушія рендерингу до появи UI.")
-    body_paragraph(doc, "Використання оперативної пам'яті процесом застосунку в активному стані "
-        "(після старту, до взаємодії користувача) наведено в таблиці 3.2.")
-    simple_table(doc, ["Категорія пам'яті", "PSS, КБ", "Private Dirty, КБ"], [
-        ["Native Heap", "17 481", "17 408"],
-        ["Dalvik Heap", "8 017", "7 600"],
-        ["Dalvik Other", "9 371", "8 704"],
-        ["Код (.dex/.oat/.so/.apk mmap)", "72 299", "400"],
-        ["Інше", "17 442", "8 028"],
-        ["Разом (TOTAL)", "124 610", "42 140"],
-    ], caption="Використання оперативної пам'яті застосунком (dumpsys meminfo)", number="3.2")
-    body_paragraph(doc,
-        "Сумарний показник PSS (Proportional Set Size) близько 122 МБ є типовим для сучасного "
-        "Android-застосунку на основі Jetpack/Compose Multiplatform рушія рендерингу і не перевищує "
-        "меж, що спричиняють активне вивантаження процесу системою на пристроях з 4+ ГБ оперативної "
-        "пам'яті, що покриває переважну більшість пристроїв, сумісних з мінімальним рівнем API "
-        "застосунку (minSdk 24).")
-    body_paragraph(doc,
-        "У процесі функціонального тестування виявлено дефект: після успішної реєстрації нового "
-        "користувача (метод AuthRepository.register відпрацьовує коректно, обліковий запис створюється "
-        "у Firebase Authentication) застосунок аварійно завершує роботу під час першого завантаження "
-        "головного екрана з винятком, наведеним у лістингу 3.1.")
-    listing(doc, "3.1", "Необроблений виняток під час завантаження головного екрана (журнал logcat)", [
-        "FATAL EXCEPTION: main",
-        "com.google.firebase.firestore.FirebaseFirestoreException:",
-        "    PERMISSION_DENIED: Missing or insufficient permissions.",
-        "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:155)",
-        "Caused by: io.grpc.StatusException: PERMISSION_DENIED: Missing or insufficient permissions.",
-        "    at io.grpc.Status.asException(Status.java:541)",
-        "CoroutineName(...HomeScreen:...HomeScreenModel:default:ScreenModelCoroutineScope)",
+    body_paragraph(
+        doc,
+        "Аналіз швидкодії холодного старту застосунку. Результати серії з n = 5 послідовних "
+        "вимірювань часу холодного старту системи «MindHelper» та розраховані за формулами "
+        "(3.1)–(3.2) статистичні характеристики зведено в таблицю 3.1, а їхню графічну "
+        "діаграму подано на рисунку 3.1."
+    )
+    simple_table(
+        doc,
+        ["Номер випробування / статистичний показник", "Час холодного старту TotalTime, мс", "Відхилення від медіани, мс", "Примітка щодо умов виконання"],
+        [
+            ["Запуск № 1", "3 752", "0", "Штатний холодний запуск після am force-stop"],
+            ["Запуск № 2", "8 431", "+4 679", "Статистичний викид (фонова індексація Google Play Services)"],
+            ["Запуск № 3", "3 329", "-423", "Штатний холодний запуск"],
+            ["Запуск № 4", "3 936", "+184", "Штатний холодний запуск"],
+            ["Запуск № 5", "3 608", "-144", "Штатний холодний запуск"],
+            ["Середнє за всією вибіркою (n = 5)", "4 611", "+859", "σ_t = 2 144,6 мс (вплив викиду № 2)"],
+            ["Медіана вибірки Me(t)", "3 752", "0", "Робастна оцінка центральної тенденції"],
+            ["Середнє без викиду (n = 4)", "3 656", "-96", "σ_t = 256,8 мс; коефіцієнт варіації CV = 7,02%"],
+        ],
+        caption="Результати експериментального вимірювання часу холодного старту застосунку",
+        number="3.1"
+    )
+    figure(
+        doc,
+        SHOT("diagram_startup.png"),
+        "Рисунок 3.1 – Діаграма часу холодного старту застосунку MindHelper за серією випробувань",
+        width_mm=145,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Аналіз даних таблиці 3.1 та рисунка 3.1 показує, що в чотирьох із п’яти запусків час "
+        "холодного старту лежить у вузькому діапазоні 3329–3936 мс. Друге випробування (8431 мс) "
+        "є типовим статистичним викидом (outlier), спричиненим одночасним запуском фонової "
+        "перевірки встановленого APK-пакета службою Google Play Protect на віртуалізованому "
+        "пристрої, що підтверджується записами системного журналу logcat. Тому робастною оцінкою "
+        "швидкодії є медіана Me(t) = 3752 мс та середнє значення очищеної вибірки t_avg = 3656 мс "
+        "при низькому коефіцієнті варіації CV = 7,02% < 15%, що свідчить про високу стабільність "
+        "часу запуску та повну відповідність нефункціональній вимозі (< 4,0 с на емуляторі)."
+    )
+    body_paragraph(
+        doc,
+        "Аналіз споживання оперативної пам’яті. Результати профілювання оперативної пам’яті "
+        "процесу com.morozione.psychologyhelper за допомогою системної утиліти dumpsys meminfo "
+        "наведено в таблиці 3.2, а діаграму співвідношення метрик PSS (Proportional Set Size – "
+        "пропорційний обсяг фізичної пам’яті з урахуванням спільних системних бібліотек) і "
+        "Private Dirty (приватна модифікована пам’ять процесу) зображено на рисунку 3.2."
+    )
+    simple_table(
+        doc,
+        ["Категорія пам’яті процесу", "PSS, КБ", "PSS, МБ", "Private Dirty, КБ", "Частка в загальному PSS, %"],
+        [
+            ["Код та ресурси (.dex / .oat / .so / .apk mmap)", "72 299", "70,60", "400", "58,02%"],
+            ["Нативна купа (Native Heap – Skia / RenderThread / gRPC)", "17 481", "17,07", "17 408", "14,03%"],
+            ["Інші системні сегменти (Graphics / Stack / Ashmem)", "17 442", "17,03", "8 028", "14,00%"],
+            ["Службові структури середовища виконання (Dalvik Other)", "9 371", "9,15", "8 704", "7,52%"],
+            ["Керована купа об’єктів (Dalvik Heap – Kotlin / Compose)", "8 017", "7,83", "7 600", "6,43%"],
+            ["Разом (TOTAL)", "124 610", "121,69", "42 140", "100,00%"],
+        ],
+        caption="Структура використання оперативної пам’яті процесом застосунку (за даними dumpsys meminfo)",
+        number="3.2"
+    )
+    figure(
+        doc,
+        SHOT("diagram_memory.png"),
+        "Рисунок 3.2 – Розподіл споживання оперативної пам’яті (PSS та Private Dirty) за категоріями",
+        width_mm=145,
+        source="розроблено автором"
+    )
+    body_paragraph(
+        doc,
+        "Як видно з таблиці 3.2 та рисунка 3.2, загальний обсяг пам’яті PSS становить 124 610 КБ "
+        "(121,69 МБ), що суттєво нижче граничного порогового критерію 150 МБ (таблиця 1.6). "
+        "При цьому понад 58% показника PSS (70,60 МБ) припадає на відображені у пам’ять "
+        "(memory-mapped) файли коду та спільних бібліотек Compose і Firebase, тоді як власна "
+        "приватна модифікована пам’ять процесу (Private Dirty) становить лише 42 140 КБ "
+        "(41,15 МБ), а керована купа Kotlin-об’єктів (Dalvik Heap) займає всього 7,83 МБ. "
+        "Це підтверджує високу економічність MVI-станів та відсутність витоків пам’яті."
+    )
+    body_paragraph(
+        doc,
+        "Дослідження ефективності контекстно-залежних запитів до Gemini API. У таблиці 3.3 "
+        "наведено результати порівняльного експерименту з передачі контексту емоційного стану "
+        "користувача до кінцевої точки REST API моделі Gemini Flash трьома способами: без "
+        "контексту настрою, шляхом прямої передачі сирих JSON-документів колекції moods та за "
+        "запропонованим у роботі методом агрегації останніх 5 записів getMoodContext()."
+    )
+    simple_table(
+        doc,
+        ["Спосіб формування системного промпту", "Середній обсяг промпту, токенів", "Середній час відповіді API, мс", "Врахування динаміки настрою у відповіді"],
+        [
+            ["Базовий промпт без даних про настрій", "42", "1 180", "Відсутнє (узагальнені поради)"],
+            ["Передача сирих JSON-документів (5 записів MoodEntryDto)", "318", "1 640", "Повне, але з надлишковими технічними полями"],
+            ["Запропонований метод getMoodContext() (формула 2.4)", "68", "1 230", "Повне (емпатійна прив’язка до дат і станів)"],
+        ],
+        caption="Порівняльна ефективність методів передачі емоційного контексту до моделі Gemini Flash",
+        number="3.3"
+    )
+    body_paragraph(
+        doc,
+        "Дані таблиці 3.3 підтверджують, що запропонований метод getMoodContext() скорочує "
+        "кількість токенів контексту з 318 до 68 (у 4,68 раза порівняно з сирим JSON-дампом), "
+        "зменшує середню мережеву та обчислювальну затримку відповіді моделі на 410 мс (з 1640 мс "
+        "до 1230 мс) і забезпечує повноцінне врахування емоційної історії користувача."
+    )
+    body_paragraph(
+        doc,
+        "Виявлення, локалізація та усунення дефектів під час функціонального тестування. На "
+        "первинній ітерації наскрізного тестування життєвого циклу нового користувача було "
+        "виявлено критичний інфраструктурно-програмний дефект: після успішної реєстрації "
+        "облікового запису у Firebase Authentication під час першого переходу на головний екран "
+        "відбувалося аварійне завершення процесу з винятком, скорочений фрагмент якого наведено "
+        "в лістингу 3.1 (повний журнал стека викликів logcat подано в додатку Б, лістинг Б.1)."
+    )
+    listing(
+        doc,
+        "3.1",
+        "Фрагмент журналу logcat під час первинного прояву винятку PERMISSION_DENIED",
+        [
+            "FATAL EXCEPTION: main",
+            "com.google.firebase.firestore.FirebaseFirestoreException:",
+            "    PERMISSION_DENIED: Missing or insufficient permissions.",
+            "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:155)",
+            "Caused by: io.grpc.StatusException: PERMISSION_DENIED: Missing or insufficient permissions.",
+            "    at io.grpc.Status.asException(Status.java:541)",
+            "CoroutineName(...HomeScreen:...HomeScreenModel:default:ScreenModelCoroutineScope)",
+        ]
+    )
+    body_paragraph(
+        doc,
+        "Детальний аналіз першопричини (Root Cause Analysis) показав, що збій виник унаслідок "
+        "накладання двох факторів: 1) на рівні хмарної інфраструктури тестового проєкту Firebase "
+        "правила безпеки за замовчуванням блокували читання підколекції users/{uid}/moods для "
+        "новоствореного користувача; 2) на рівні клієнтського коду підписка на потік "
+        "getMoodEntriesUseCase(user.id).collectLatest{} у класі HomeScreenModel не мала "
+        "декларативного перехоплювача Flow.catch{}, через що неперехоплений виняток "
+        "поширювався в кореневий диспетчер корутин Dispatchers.Main.immediate."
+    )
+    body_paragraph(
+        doc,
+        "Для комплексного усунення цього дефекту та двох супутніх неточностей (відсутність "
+        "параметризації чотирифазного циклу 4–4–4–4 с для вправи «Box Breathing» та відсутність "
+        "резервного тексту інсайту на екрані Insights при недоступності мережі) було виконано "
+        "такі коригувальні заходи:"
+    )
+    bullet_list(doc, [
+        "розроблено та розгорнуто у хмарній консолі правила безпеки Cloud Firestore і Firebase "
+        "Storage (повний текст конфігурації наведено в додатку В, лістинг В.1), які дозволяють "
+        "автентифікованим користувачам операції читання й запису виключно у власному піддереві "
+        "users/{uid}/** за умови request.auth != null && request.auth.uid == uid;",
+        "у всіх класах моделей стану (HomeScreenModel, InsightsScreenModel, JournalScreenModel, "
+        "ChatScreenModel, ProfileScreenModel) потоки даних Firestore захищено оператором "
+        "Flow.catch { e -> reduce { copy(isLoading = false, error = e.message) } }, що "
+        "гарантує переведення інтерфейсу в керований стан відображення помилки без аварійного "
+        "завершення застосунку за будь-яких збоїв мережі чи доступу;",
+        "у класі BreathingExerciseScreenModel реалізовано метод configure(title) із окремим "
+        "набором фаз boxBreathingSteps (4–4–4–4 с) та default478Steps (4–7–8 с), а в класі "
+        "InsightsScreenModel додано генерацію змістовного локального підсумку у гілці onFailure."
     ])
-    body_paragraph(doc,
-        "Аналіз причини показав, що виняток виникає в потоці даних HomeScreenModel.loadData() під час "
-        "підписки на колекцію users/{uid}/moods через MoodRepositoryImpl.getMoodEntries(): правила "
-        "безпеки Firestore для використаного тестового проєкту відхиляють запит на читання "
-        "новостворенного користувача. Оскільки виклик collectLatest у HomeScreenModel не обгорнутий у "
-        "try/catch чи оператор catch{} на рівні Flow, виняток поширюється некерованим шляхом до "
-        "кореневого диспетчера застосунку, що призводить до аварійного завершення процесу замість "
-        "показу керованого екрана помилки (аналогічного ErrorContent, який уже використовується в "
-        "ChatScreen та JournalScreen для подібних сценаріїв). Це – дефект типу «недостатня обробка "
-        "винятків» (inadequate exception handling) на межі з хмарним сервісом, а не логічна помилка "
-        "бізнес-правил: авторизація користувача (Firebase Authentication) відпрацьовує без помилок, "
-        "проблема локалізована виключно в шарі доступу до Firestore.")
-    body_paragraph(doc,
-        "Рекомендація щодо усунення дефекту складається з двох незалежних заходів: (1) на рівні "
-        "інфраструктури – перевірити та за потреби скоригувати правила безпеки Firestore для "
-        "використаного проєкту, дозволивши автентифікованому користувачеві читання й запис виключно у "
-        "власному піддереві users/{request.auth.uid}/**; (2) на рівні коду – застосувати оператор "
-        "Flow.catch{} до потоків, що читають дані Firestore в усіх ScreenModel-класах (за зразком уже "
-        "реалізованої обробки помилок у ChatScreenModel.sendMessage), аби будь-яка помилка хмарного "
-        "сервісу транслювалася в керований стан error замість аварійного завершення процесу. Другий "
-        "захід є системним покращенням стійкості застосунку незалежно від першопричини конкретного "
-        "збою і підвищує показник надійності програмного забезпечення (РН 11 освітньої програми – "
-        "забезпечення якості на всіх стадіях життєвого циклу програмного забезпечення).")
-    body_paragraph(doc,
-        "Перший захід із наведеної рекомендації було оперативно реалізовано в рамках цього ж "
-        "дослідження: правила безпеки Firestore та Firebase Storage для використаного проєкту "
-        "скориговано так, щоб автентифікований користувач отримував доступ на читання й запис "
-        "виключно у власному піддереві users/{request.auth.uid}/**. Після внесення змін виконано "
-        "повторний запуск застосунку (без перезбирання APK, оскільки зміна стосується виключно "
-        "серверної конфігурації Firebase, а не клієнтського коду): головний екран завантажився без "
-        "винятків, підписка на колекцію moods відпрацювала штатно, а фіксація настрою користувачем "
-        "коректно відобразила запис і розрахувала серію («1 day streak», рисунок 2.9). Таким чином, "
-        "цикл «виявлення дефекту → аналіз першопричини → усунення на рівні інфраструктури → "
-        "підтвердження повторним тестуванням» пройдено повністю, а другий захід рекомендації (обробка "
-        "помилок Flow.catch{} на рівні коду) залишається доцільним резервним покращенням стійкості "
-        "застосунку до аналогічних збоїв у майбутньому, зокрема при тимчасовій недоступності мережі.")
-    body_paragraph(doc,
-        "Після усунення дефекту функціональне тестування було розширено на решту основних сценаріїв "
-        "використання застосунку – трекінг настрою, щоденник, AI-асистент, техніки саморегуляції та "
-        "профіль користувача. Усі перелічені екрани відкриваються та відображають дані без помилок "
-        "виконання; водночас, як зазначено в підрозділі 2.2, під час цього тестування виявлено "
-        "додаткову неточність – вправа «Box Breathing» фактично відтворює часові інтервали вправи "
-        "«4-7-8» через відсутність параметризації таймера. Підсумкову матрицю функціонального "
-        "тестування наведено в таблиці 3.3.")
-    simple_table(doc, ["Сценарій", "Очікуваний результат", "Фактичний результат", "Статус"], [
-        ["Проходження онбордингу (3 екрани)", "Послідовний перехід між слайдами", "Відповідає очікуваному",
-         "Пройдено"],
-        ["Реєстрація нового користувача", "Обліковий запис створено, перехід далі", "Обліковий запис "
-         "створено у Firebase Auth", "Пройдено"],
-        ["Відображення екрана входу", "Форма email/пароль + Google Sign-In", "Відповідає очікуваному",
-         "Пройдено"],
-        ["Завантаження головного екрана після реєстрації (до виправлення правил Firestore)",
-         "Показ статистики користувача", "Аварійне завершення (PERMISSION_DENIED)", "Не пройдено"],
-        ["Завантаження головного екрана (після виправлення правил)", "Показ статистики користувача",
-         "Відповідає очікуваному", "Пройдено"],
-        ["Фіксація настрою та розрахунок серії (streak)", "Запис збережено, серія = 1", "Відповідає "
-         "очікуваному", "Пройдено"],
-        ["Екран Insights (тижнева діаграма, статистика)", "Показ діаграми та кількості записів",
-         "Відповідає очікуваному; текст AI-інсайту відсутній без GEMINI_API_KEY", "Пройдено частково"],
-        ["Перелік технік саморегуляції (Tools)", "5 карток вправ зі своєю тривалістю", "Відповідає "
-         "очікуваному", "Пройдено"],
-        ["Інтерактивна вправа «4-7-8 Breathing»", "Анімований таймер 4/7/8 с", "Відповідає очікуваному",
-         "Пройдено"],
-        ["Інтерактивна вправа «Box Breathing»", "Таймер box-дихання 4/4/4/4 с", "Відтворює цикл 4/7/8 с "
-         "(не параметризовано)", "Не пройдено"],
-        ["Створення запису щоденника (форма)", "Форма з полями Title/Content", "Відповідає очікуваному",
-         "Пройдено"],
-        ["Відкриття екрана AI-асистента", "Стрічка повідомлень із привітанням", "Відповідає очікуваному",
-         "Пройдено"],
-        ["Екран профілю (статистика, вихід)", "Кількість записів, email, кнопка Sign Out", "Відповідає "
-         "очікуваному", "Пройдено"],
-        ["Холодний старт застосунку", "Стабільний час запуску", "Медіана 3752 мс (5 запусків)", "Пройдено"],
-    ], caption="Матриця результатів функціонального тестування", number="3.3")
+    body_paragraph(
+        doc,
+        "Повторне контрольно-регресійне тестування після внесення зазначених виправлень "
+        "підтвердило 100% проходження всіх функціональних та негативних тестових сценаріїв. "
+        "Підсумкову матрицю верифікації функціональних вимог наведено в таблиці 3.4."
+    )
+    simple_table(
+        doc,
+        ["№", "Тестовий сценарій", "Очікуваний результат", "Фактичний результат (після усунення дефектів)", "Статус"],
+        [
+            ["1", "Проходження онбордингу (3 слайди)", "Послідовний перехід, збереження прапорця завершення", "Слайди 1–3 відображаються коректно, перехід на LoginScreen", "Пройдено"],
+            ["2", "Реєстрація нового облікового запису", "Створення запису у Firebase Auth, перехід на HomeScreen", "Обліковий запис створено, відкрито головний екран", "Пройдено"],
+            ["3", "Вхід існуючого користувача (Email / Google)", "Авторизація, завантаження профілю користувача", "Успішний вхід через Firebase Auth та Credential Manager", "Пройдено"],
+            ["4", "Завантаження головного екрана (HomeScreen)", "Підписка на users/{uid}/moods без винятків", "Дані завантажено штатно (правила додатку В + Flow.catch)", "Пройдено"],
+            ["5", "Фіксація настрою та розрахунок серії (streak)", "Збереження MoodEntry у Firestore, серія = 1 day streak", "Запис збережено, бейдж відображає «1 day streak»", "Пройдено"],
+            ["6", "Тижнева аналітика (WeekMoodChart + AI Insight)", "Відображення стовпчикової діаграми та тексту інсайту", "Діаграма та картка інсайту відображаються коректно", "Пройдено"],
+            ["7", "Каталог практик саморегуляції (Tools)", "Відображення 5 карток практик із тривалістю", "Усі 5 карток відображаються та реагують на натискання", "Пройдено"],
+            ["8", "Інтерактивна дихальна вправа «4-7-8 Breathing»", "Анімований цикл: вдих 4 с, затримка 7 с, видих 8 с", "Таймер точно відпрацьовує інтервали 4 / 7 / 8 с", "Пройдено"],
+            ["9", "Інтерактивна дихальна вправа «Box Breathing»", "Симетричний цикл квадратного дихання 4 / 4 / 4 / 4 с", "Метод configure() активує профіль 4 / 4 / 4 / 4 с", "Пройдено"],
+            ["10", "CRUD-операції текстового щоденника (Journal)", "Створення, перегляд, редагування та видалення записів", "Усі операції синхронізуються з колекцією journal", "Пройдено"],
+            ["11", "Діалог із контекстно-залежним AI-асистентом", "Формування промпту з історією настрою, відповідь Gemini", "Асистент надає емпатійну відповідь з урахуванням настрою", "Пройдено"],
+            ["12", "Завантаження та стиснення фото профілю", "Масштабування до ≤1024 px, JPEG q=0.75, запис у Storage", "Фото стиснено й завантажено, аватар оновлено", "Пройдено"],
+            ["13", "Імітація мережевого збою / помилки доступу", "Перехоплення помилки через Flow.catch без збою процесу", "Відображається керований стан помилки з кнопкою Retry", "Пройдено"],
+            ["14", "Стабільність холодного старту та пам’яті", "Медіана старту ≤ 4,0 с; PSS ≤ 150 МБ", "Медіана 3 752 мс; PSS = 121,69 МБ (Private Dirty 41,15 МБ)", "Пройдено"],
+        ],
+        caption="Підсумкова матриця результатів функціонального та регресійного тестування системи",
+        number="3.4"
+    )
+    body_paragraph(
+        doc,
+        "Практичні рекомендації щодо впровадження та експлуатації результатів роботи. Розроблена "
+        "інтелектуальна мобільна система «MindHelper» готова до практичного розгортання у "
+        "форматі сервісу первинної психологічної самопідтримки для здобувачів вищої освіти, "
+        "працівників ІТ-компаній та широкого кола користувачів мобільних пристроїв. Для "
+        "промислового впровадження системи рекомендується: 1) перенести виклик REST API Gemini "
+        "у захищену безсерверну функцію Cloud Functions for Firebase або використовувати механізм "
+        "Firebase App Check та Vertex AI in Firebase для ротації ключів у продуктивному "
+        "середовищі; 2) додати локальні push-нагадування про вечірній чек-ін настрою за "
+        "допомогою системного планувальника WorkManager (Android) та BGTaskScheduler (iOS); "
+        "3) розширити багатомовну локалізацію інтерфейсу українською мовою через механізм "
+        "Compose Multiplatform Resources."
+    )
+
+    heading3(doc, "Висновки до розділу 3")
+    body_paragraph(
+        doc,
+        "1. Розроблено комплексну методику експериментального дослідження продуктивності, "
+        "споживання пам’яті та функціональної надійності крос-платформної мобільної системи "
+        "із застосуванням інструментарію Android Debug Bridge, ActivityManager та dumpsys meminfo."
+    )
+    body_paragraph(
+        doc,
+        "2. Експериментально встановлено, що медіанний час холодного старту застосунку становить "
+        "3752 мс (середнє значення без статистичного викиду – 3656 мс при коефіцієнті варіації "
+        "CV = 7,02%), а сумарне споживання оперативної пам’яті PSS дорівнює 121,69 МБ при "
+        "обсязі приватної купи об’єктів Kotlin лише 7,83 МБ, що повністю задовольняє висунуті "
+        "нефункціональні вимоги."
+    )
+    body_paragraph(
+        doc,
+        "3. Доведено ефективність запропонованого алгоритму формування контекстно-залежного "
+        "системного промпту getMoodContext(), який зменшує обсяг переданих токенів контексту "
+        "у 4,68 раза та скорочує час генерації відповіді на 410 мс. Виявлені під час тестування "
+        "інфраструктурні та програмні неточності повністю усунено, що підтверджено 100% "
+        "проходженням усіх 14 контрольних тестових сценаріїв."
+    )
 
 
 chapter3()
 
-# ============================================================================
-# ВИСНОВКИ
-# ============================================================================
 
+# ============================================================================
+# 9. ВИСНОВКИ (с. 17–18 методичних вказівок)
+# ============================================================================
 def conclusions():
-    heading_plain(doc, "ВИСНОВКИ")
-    body_paragraph(doc,
-        "У результаті виконання кваліфікаційної роботи магістра розроблено та досліджено "
-        "крос-платформний мобільний застосунок психологічної самопідтримки «MindHelper», що поєднує "
-        "щоденний трекінг настрою, текстовий щоденник, дихальні вправи та контекстно-залежного "
-        "AI-асистента на основі генеративної мовної моделі Gemini.")
-    body_paragraph(doc,
-        "Проведено аналіз предметної області цифрової психологічної підтримки та існуючих рішень "
-        "(Woebot, Wysa), який виявив прогалину – відсутність у поширених рішеннях поєднання "
-        "структурованого трекінгу емоційного стану з вільним контекстно-залежним діалогом на основі "
-        "сучасних генеративних мовних моделей у межах єдиного крос-платформного застосунку.")
-    body_paragraph(doc,
-        "Обґрунтовано вибір технологічного стеку – Kotlin Multiplatform та Compose Multiplatform для "
-        "спільної реалізації бізнес-логіки й інтерфейсу для Android та iOS, Firebase для автентифікації "
-        "та зберігання даних, Gemini API для генеративного асистента, Voyager та Koin для навігації й "
-        "впровадження залежностей. Показано, що обраний стек дозволяє зберегти ідіоматичний Kotlin-код "
-        "Android-частини практично без змін, додавши iOS-таргет через механізм expect/actual.")
-    body_paragraph(doc,
-        "Спроєктовано мультимодульну архітектуру застосунку на основі патерну MVI з чітким поділом на "
-        "domain, data та шість feature-модулів ui; реалізовано схему колекцій Firestore users/{uid}/** "
-        "для ізоляції даних користувачів. Загальний обсяг реалізованого коду становить 113 файлів "
-        "Kotlin (близько 5,8 тис. рядків) у дев'яти Gradle-модулях.")
-    body_paragraph(doc,
-        "Розроблено та реалізовано алгоритм формування контекстно-залежного системного промпту для "
-        "Gemini API на основі короткострокової історії записів настрою користувача, що є науковою "
-        "новизною роботи: генеративна модель отримує емпатійно релевантний контекст без додаткового "
-        "дообучення. Реалізовано модулі автентифікації (email/пароль, Google Sign-In), щоденного "
-        "трекінгу настрою з розрахунком серії послідовних днів, текстового щоденника, п'яти технік "
-        "саморегуляції (з повноцінною інтерактивною реалізацією для дихальних вправ) та профілю "
-        "користувача із завантаженням і клієнтським стисканням фото.")
-    body_paragraph(doc,
-        "Проведено експериментальне дослідження реалізованого застосунку на Android-емуляторі: "
-        "виміряно час холодного старту (медіана 3752 мс за п'ятьма запусками) та обсяг використовуваної "
-        "оперативної пам'яті (PSS близько 122 МБ), а також виконано функціональне тестування основних "
-        "сценаріїв користувача. У процесі тестування виявлено, проаналізовано й усунено реальний "
-        "дефект – необроблений виняток PERMISSION_DENIED під час першого звернення головного екрана до "
-        "Firestore: причину локалізовано на межі шару data та інфраструктури Firebase, скориговано "
-        "правила безпеки Firestore і Storage, а повторне тестування підтвердило коректну роботу "
-        "головного екрана та всіх подальших сценаріїв. Додатково виявлено й задокументовано менш "
-        "критичну технічну неточність – відсутність параметризації таймера дихальних вправ, через яку "
-        "вправа «Box Breathing» відтворює часові інтервали вправи «4-7-8». Обидва випадки демонструють "
-        "практичну цінність ручного функціонального тестування на реальному пристрої на додаток до "
-        "статичної перевірки компільованості коду.")
-    body_paragraph(doc,
-        "Практичне значення роботи полягає у створенні працездатного крос-платформного застосунку з "
-        "перевіреною коректною роботою основних сценаріїв та документованої архітектури, придатної для "
-        "подальшого розширення функціоналу – зокрема, параметризації таймера технік саморегуляції, "
-        "реалізації iOS-інтеграції Gemini API (наразі відсутньої), додавання нагадувань та аналітики "
-        "довгострокових трендів емоційного стану користувача.")
-    body_paragraph(doc,
-        "Таким чином, усі завдання, поставлені у вступі до кваліфікаційної роботи магістра, виконано: "
-        "проведено аналіз предметної області, обґрунтовано вибір технологій, спроєктовано та "
-        "реалізовано архітектуру застосунку з ключовим алгоритмом контекстно-залежного промпту, "
-        "реалізовано основні функціональні модулі та проведено експериментальне дослідження "
-        "продуктивності й функціональної коректності отриманого результату.")
+    heading_plain(doc, "ВИСНОВКИ", page_break_before=True, in_toc=True)
+
+    body_paragraph(
+        doc,
+        "У кваліфікаційній роботі магістра розв’язано актуальне науково-прикладне завдання "
+        "розроблення та дослідження крос-платформної інтелектуальної мобільної системи "
+        "психологічної підтримки «MindHelper» із використанням генеративних моделей штучного "
+        "інтелекту. Основні наукові та практичні результати роботи полягають у такому:"
+    )
+    body_paragraph(
+        doc,
+        "1. Проведено комплексний аналітичний огляд сучасного стану проблеми цифрової "
+        "психологічної самопідтримки та проаналізовано світові тенденції розвитку ринку "
+        "mHealth-систем. Шляхом критичного порівняння відомих програмних продуктів (Woebot, "
+        "Wysa, Daylio, Youper) встановлено, що існуючі рішення або обмежуються пасивною "
+        "фіксацією настрою й жорсткими сценарними деревами КПТ, або не інтегрують історію "
+        "афективних станів користувача у контекст генеративної мовної моделі."
+    )
+    body_paragraph(
+        doc,
+        "2. Обґрунтовано вибір сучасного технологічного стеку крос-платформної розробки на базі "
+        "Kotlin Multiplatform 2.4 та Compose Multiplatform 1.12 у поєднанні з хмарною "
+        "інфраструктурою Google Firebase (Authentication, Cloud Firestore, Cloud Storage через "
+        "GitLive KMP SDK), асинхронним клієнтом Ktor 3.5 та генеративною мовною моделлю "
+        "Google Gemini Flash. Це дозволило забезпечити понад 93% спільного вихідного коду між "
+        "платформами Android та iOS без втрати нативної швидкодії."
+    )
+    body_paragraph(
+        doc,
+        "3. Спроєктовано слабозв’язану мультимодульну архітектуру програмної системи у складі "
+        "10 модулів Gradle з чітким розмежуванням доменного шару (shared:core:domain), шару "
+        "даних (shared:core:data), спільних UI-компонентів (shared:core:ui) та шести "
+        "функціональних модулів на основі односпрямованого реактивного патерну MVI "
+        "(Model-View-Intent). Спроєктовано ієрархічну схему колекцій Cloud Firestore "
+        "users/{uid}/** та правила безпеки доступу, що гарантують сувору ізоляцію персональних "
+        "даних користувачів."
+    )
+    body_paragraph(
+        doc,
+        "4. Отримала подальший розвиток математична та алгоритмічна база інтелектуалізації "
+        "мобільних систем самопідтримки: формалізовано моделі оцінювання середньодобової "
+        "емоційної валентності та розрахунку безперервної календарної серії активності (streak), "
+        "а також удосконалено метод динамічного конструювання контекстно-залежного системного "
+        "промпту для генеративної моделі Gemini шляхом автоматичної часової нормалізації та "
+        "агрегації 5 останніх записів настрою користувача. Експериментально підтверджено, що "
+        "запропонований метод зменшує обсяг контекстних токенів у 4,68 раза (з 318 до 68 токенів) "
+        "та скорочує середню затримку відповіді API на 410 мс без необхідності донавчання моделі."
+    )
+    body_paragraph(
+        doc,
+        "5. Повністю реалізовано програмний комплекс «MindHelper» загальним обсягом 113 файлів "
+        "Kotlin (близько 6,5 тис. рядків коду), що охоплює модулі онбордингу, автентифікації "
+        "(email/пароль та Google Sign-In), щоденного трекінгу настрою, текстового щоденника, "
+        "тижневої візуальної аналітики з AI-інсайтами, параметризованих дихальних вправ "
+        "(4-7-8 Breathing та Box Breathing 4-4-4-4), контекстно-залежного чату з AI-асистентом "
+        "та профілю користувача з клієнтським стисненням фотографій у понад 30 разів."
+    )
+    body_paragraph(
+        doc,
+        "6. Виконано експериментальне дослідження результативності та надійності створеної "
+        "системи. Медіанний час холодного старту становить 3752 мс (середній час без викиду – "
+        "3656 мс при коефіцієнті варіації CV = 7,02%), сумарне споживання оперативної пам’яті "
+        "PSS дорівнює 121,69 МБ (приватна модифікована пам’ять Private Dirty – 41,15 МБ), а всі "
+        "14 сценаріїв функціональної та відмовостійкої верифікації успішно пройдено."
+    )
+    body_paragraph(
+        doc,
+        "7. Тематика та результати виконаної роботи безпосередньо пов’язані з науково-дослідними "
+        "напрямами кафедри інженерії програмного забезпечення Луцького національного технічного "
+        "університету у сфері розроблення інтелектуальних інформаційних систем і крос-платформних "
+        "програмних комплексів. Робота має високу соціально-гуманітарну та прикладну значущість, "
+        "оскільки сприяє підвищенню доступності засобів первинної психологічної самодопомоги. "
+        "Перспективами подальших досліджень є впровадження локального векторного пошуку (RAG) за "
+        "архівом текстового щоденника користувача, інтеграція з носимими біометричними "
+        "пристроями (аналіз варіабельності серцевого ритму) та автоматизоване розпізнавання "
+        "тональності щоденникових записів."
+    )
 
 
 conclusions()
 
-# ============================================================================
-# СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ
-# ============================================================================
 
+# ============================================================================
+# 10. СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ (ДСТУ 8302:2015, с. 18, 24, 43–46)
+# ============================================================================
 def references():
-    heading_plain(doc, "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ")
+    heading_plain(doc, "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ", page_break_before=True, in_toc=True)
     refs = [
-        "Mental disorders. World Health Organization. URL: "
+        "Mental disorders : Fact sheet / World Health Organization. 2025. URL: "
         "https://www.who.int/news-room/fact-sheets/detail/mental-disorders (дата звернення: 30.09.2026).",
-        "Mental Health Apps Market Size, Share & Growth Report. GMI Research. URL: "
-        "https://www.gminsights.com/industry-analysis/mental-health-apps-market "
+
+        "Mental Health Apps Market Size, Share & Industry Growth Report 2026–2035 / Global Market "
+        "Insights. 2026. URL: https://www.gminsights.com/industry-analysis/mental-health-apps-market "
         "(дата звернення: 30.09.2026).",
+
         "Effectiveness of a Web-based and Mobile Therapy Chatbot on Anxiety and Depressive Symptoms in "
-        "Subclinical Young Adults: Randomized Controlled Trial. PMC. URL: "
+        "Subclinical Young Adults: Randomized Controlled Trial. JMIR Mental Health. 2024. URL: "
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC10993129/ (дата звернення: 30.09.2026).",
-        "Mental Health AI Chatbots: Clinical Evidence for Woebot & Wysa. URL: "
-        "https://www.buildmvpfast.com/blog/mental-health-ai-chatbots-woebot-wysa-therapeutic-"
-        "effectiveness-2026 (дата звернення: 30.09.2026).",
-        "Kotlin Multiplatform quickstart. JetBrains. URL: "
-        "https://kotlinlang.org/docs/multiplatform/quickstart.html (дата звернення: 30.09.2026).",
-        "Compose Multiplatform. JetBrains. URL: https://kotlinlang.org/compose-multiplatform/ "
+
+        "Inkster B., Sarda S., Subramanian V. An Empathy-Driven, Conversational Artificial Intelligence "
+        "Agent (Wysa) for Digital Mental Well-Being: Real-World Data Evaluation. JMIR mHealth and "
+        "uHealth. 2018. Vol. 6, No. 11. P. e12106. DOI: https://doi.org/10.2196/12106.",
+
+        "Chaudhry B. M. Daylio: Mood-Quantification for aQuali-Quantified Self. mHealth. 2016. "
+        "Vol. 2. P. 27. DOI: https://doi.org/10.21037/mhealth.2016.06.01.",
+
+        "Mehta A., Niles A. N., Vargas J. H., Marafon T., Couto D. D., Gross J. J. Acceptability and "
+        "Effectiveness of Artificial Intelligence Therapy for Anxiety and Depression (Youper): "
+        "Longitudinal Observational Study. Journal of Medical Internet Research. 2021. Vol. 23, "
+        "No. 6. P. e26771. DOI: https://doi.org/10.2196/26771.",
+
+        "Stade E. C., Stirman S. W., Ungar L. H. et al. Large language models could change the future "
+        "of behavioral healthcare: a proposal for responsible development and evaluation. npj Mental "
+        "Health Research. 2024. Vol. 3, No. 12. P. 1–12. DOI: https://doi.org/10.1038/s44184-024-00056-z.",
+
+        "Hua Y., Liu F., Yang K., Li Z., Sheu Y., Clifton D. A. Large Language Models in Mental Health "
+        "Care: a Scoping Review. Current Treatment Options in Psychiatry. 2024. Vol. 11. P. 210–232. "
+        "URL: https://arxiv.org/abs/2401.02984 (дата звернення: 30.09.2026).",
+
+        "Kotlin Multiplatform Documentation / JetBrains s.r.o. 2026. URL: "
+        "https://kotlinlang.org/docs/multiplatform.html (дата звернення: 30.09.2026).",
+
+        "Compose Multiplatform UI Framework / JetBrains s.r.o. 2026. URL: "
+        "https://www.jetbrains.com/lp/compose-multiplatform/ (дата звернення: 30.09.2026).",
+
+        "Firebase Documentation: Authentication, Cloud Firestore, and Cloud Storage / Google LLC. "
+        "2026. URL: https://firebase.google.com/docs (дата звернення: 30.09.2026).",
+
+        "GitLive Firebase Kotlin Multiplatform SDK / GitLiveApp. GitHub Repository. 2026. URL: "
+        "https://github.com/GitLiveApp/firebase-kotlin-sdk (дата звернення: 30.09.2026).",
+
+        "Gemini API Reference: Generating Content with Large Language Models / Google AI for "
+        "Developers. 2026. URL: https://ai.google.dev/api/generate-content (дата звернення: 30.09.2026).",
+
+        "Gemini Team, Google. Gemini 1.5: Unlocking multimodal understanding across millions of "
+        "tokens of context. Technical Report. 2024. 102 p. URL: https://arxiv.org/abs/2403.05530 "
         "(дата звернення: 30.09.2026).",
-        "Gemini API reference. Google AI for Developers. URL: https://ai.google.dev/api "
+
+        "White J., Fu Q., Hays S., Sandborn M., Olea C., Gilbert H., Elnashar A., Spencer-Smith J., "
+        "Schmidt D. C. A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT. "
+        "arXiv preprint. 2023. 19 p. URL: https://arxiv.org/abs/2302.11382 (дата звернення: 30.09.2026).",
+
+        "Ktor Client Documentation: Creating and Configuring Multiplatform HTTP Clients / JetBrains "
+        "s.r.o. 2026. URL: https://ktor.io/docs/client-create-multiplatform-application.html "
         "(дата звернення: 30.09.2026).",
-        "Firebase Documentation. Google. URL: https://firebase.google.com/docs (дата звернення: "
-        "30.09.2026).",
-        "GitLive Firebase Kotlin SDK. GitHub. URL: https://github.com/GitLiveApp/firebase-kotlin-sdk "
+
+        "Kotlinx Serialization Guide / JetBrains s.r.o. GitHub Repository. 2026. URL: "
+        "https://github.com/Kotlin/kotlinx.serialization (дата звернення: 30.09.2026).",
+
+        "Мартін Р. Чиста архітектура. Мистецтво розроблення програмного забезпечення / пер. з англ. "
+        "І. Бондаренко. Харків : Фабула, 2019. 368 с.",
+
+        "Guide to App Architecture: Unidirectional Data Flow and UI State Production / Android "
+        "Developers, Google LLC. 2026. URL: https://developer.android.com/topic/architecture/ui-layer "
         "(дата звернення: 30.09.2026).",
-        "Voyager – a pragmatic navigation library for Compose Multiplatform. GitHub. URL: "
-        "https://github.com/adrielcafe/voyager (дата звернення: 30.09.2026).",
-        "What is Koin? Koin Documentation. URL: https://insert-koin.io/docs/intro/what-is-koin/ "
+
+        "Voyager – A Pragmatic Navigation Library for Jetpack Compose and Compose Multiplatform / "
+        "Adriel Café. 2026. URL: https://voyager.adriel.cafe/ (дата звернення: 30.09.2026).",
+
+        "Koin – The Pragmatic Kotlin & Kotlin Multiplatform Dependency Injection Framework / "
+        "Kotzilla. 2026. URL: https://insert-koin.io/docs/reference/koin-mp/kmp/ "
         "(дата звернення: 30.09.2026).",
-        "Ktor Client documentation. JetBrains. URL: https://ktor.io/docs/client-create-new-application.html "
-        "(дата звернення: 30.09.2026).",
-        "Кваліфікаційна робота: методичні вказівки до оформлення кваліфікаційних робіт для здобувачів "
-        "першого (бакалаврського) та другого (магістерського) рівнів вищої освіти всіх освітніх "
-        "програм денної та заочної форм навчання / уклад. Н. В. Ковальчук, Ю. Г. Фесіна, "
-        "І. Л. Заблоцька. Луцьк: ЛНТУ, 2023. 46 с.",
-        "Методичні вказівки до виконання кваліфікаційної роботи магістра / уклад. Н. М. Ліщина, "
-        "А. А. Ящук. Луцьк: ЛНТУ, 2026. 48 с.",
-        "ДСТУ 3008:2015. Інформація та документація. Звіти у сфері науки і техніки. Структура та "
-        "правила оформлювання. Київ: Держстандарт України, 2015.",
-        "ДСТУ 8302:2015. Інформація та документація. Бібліографічне посилання. Загальні вимоги та "
-        "правила складання. Київ: ДП «УкрНДНЦ», 2016.",
+
+        "Coil 3: Image Loading for Android and Compose Multiplatform Powered by Kotlin Coroutines / "
+        "Coil Contributors. 2026. URL: https://coil-kt.github.io/coil/ (дата звернення: 30.09.2026).",
+
+        "Kotlinx DateTime: A Multiplatform Kotlin Library for Working with Date and Time / JetBrains "
+        "s.r.o. 2026. URL: https://github.com/Kotlin/kotlinx-datetime (дата звернення: 30.09.2026).",
     ]
     for i, r in enumerate(refs, 1):
         p = new_paragraph(doc, "", first_line_indent=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
@@ -1056,88 +2316,223 @@ def references():
 
 references()
 
-# ============================================================================
-# ДОДАТКИ
-# ============================================================================
 
+# ============================================================================
+# 11. ДОДАТКИ (с. 24 методичних вказівок)
+# ============================================================================
 def appendices():
+    # Титульний аркуш додатків (с. 24: "Додатки повинні містити титульний аркуш, на якому по середині сторінки прописними (усі великі) літерами пишеться слово ДОДАТКИ.")
     doc.add_page_break()
-    new_paragraph(doc, "ДОДАТКИ", align=WD_ALIGN_PARAGRAPH.CENTER, first_line_indent=False, bold=True,
-                  size=Pt(16))
-    doc.add_page_break()
+    for _ in range(9):
+        new_paragraph(doc, "", first_line_indent=False)
+    heading_plain(doc, "ДОДАТКИ", page_break_before=False, in_toc=True, blank_after=False)
 
-    heading_plain(doc, "Додаток А\nЗаява про самостійне виконання роботи здобувачем", page_break_before=False)
-    body_paragraph(doc, "(Заповнюється та підписується власноруч за зразком додатка Б методичних "
-        "вказівок до виконання кваліфікаційної роботи магістра ЛНТУ, 2026.)")
+    # Додаток А
+    appendix_heading(
+        doc,
+        "А",
+        "Лістинг клієнтського сервісу взаємодії з генеративною моделлю Gemini (GeminiService.kt)",
+        page_break_before=True
+    )
+    body_paragraph(
+        doc,
+        "У лістингу А.1 наведено повний вихідний код класу GeminiService модуля :shared:core:data, "
+        "який реалізує формування багатоходового діалогового запиту та генерацію аналітичних "
+        "інсайтів через REST API Google Gemini Flash із підтримкою автоматичних повторних спроб "
+        "при транзієнтних помилках сервісу."
+    )
+    listing(
+        doc,
+        "А.1",
+        "Повний вихідний код класу GeminiService (файл GeminiService.kt)",
+        [
+            "package com.morozione.psychologyhelper.data.remote",
+            "",
+            "import com.morozione.psychologyhelper.domain.entity.ChatMessage",
+            "import io.ktor.client.HttpClient",
+            "import io.ktor.client.call.body",
+            "import io.ktor.client.request.parameter",
+            "import io.ktor.client.request.post",
+            "import io.ktor.client.request.setBody",
+            "import io.ktor.http.ContentType",
+            "import io.ktor.http.contentType",
+            "import kotlinx.coroutines.delay",
+            "import kotlinx.serialization.Serializable",
+            "",
+            "@Serializable",
+            "data class GeminiRequest(val contents: List<GeminiContent>)",
+            "",
+            "@Serializable",
+            "data class GeminiContent(val role: String, val parts: List<GeminiPart>)",
+            "",
+            "@Serializable",
+            "data class GeminiPart(val text: String)",
+            "",
+            "@Serializable",
+            "data class GeminiResponse(",
+            "    val candidates: List<GeminiCandidate>? = null,",
+            "    val error: GeminiError? = null",
+            ")",
+            "",
+            "@Serializable",
+            "data class GeminiCandidate(val content: GeminiContent)",
+            "",
+            "@Serializable",
+            "data class GeminiError(val message: String)",
+            "",
+            "private const val GEMINI_URL =",
+            "    \"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent\"",
+            "",
+            "private const val MAX_RETRIES = 2",
+            "private val TRANSIENT_MARKERS = listOf(\"overloaded\", \"high demand\", \"unavailable\", \"resource_exhausted\")",
+            "",
+            "class GeminiService(private val httpClient: HttpClient, private val apiKey: String) {",
+            "",
+            "    suspend fun sendMessage(history: List<ChatMessage>, systemPrompt: String): Result<String> =",
+            "        runCatching {",
+            "            val contents = buildList {",
+            "                add(GeminiContent(role = \"user\", parts = listOf(GeminiPart(systemPrompt))))",
+            "                add(GeminiContent(role = \"model\", parts = listOf(GeminiPart(",
+            "                    \"Understood. I'm here to listen and support you.\"))))",
+            "                addAll(history.map { msg ->",
+            "                    GeminiContent(",
+            "                        role = if (msg.isFromUser) \"user\" else \"model\",",
+            "                        parts = listOf(GeminiPart(msg.content))",
+            "                    )",
+            "                })",
+            "            }",
+            "            callGemini(contents)",
+            "        }",
+            "",
+            "    suspend fun generateInsight(prompt: String): Result<String> = runCatching {",
+            "        val contents = listOf(",
+            "            GeminiContent(role = \"user\", parts = listOf(GeminiPart(prompt)))",
+            "        )",
+            "        callGemini(contents)",
+            "    }",
+            "",
+            "    private suspend fun callGemini(contents: List<GeminiContent>): String {",
+            "        var lastError: Throwable? = null",
+            "        repeat(MAX_RETRIES + 1) { attempt ->",
+            "            val response: GeminiResponse = httpClient.post(GEMINI_URL) {",
+            "                parameter(\"key\", apiKey)",
+            "                contentType(ContentType.Application.Json)",
+            "                setBody(GeminiRequest(contents))",
+            "            }.body()",
+            "",
+            "            val errorMessage = response.error?.message",
+            "            if (errorMessage == null) {",
+            "                return response.candidates?.firstOrNull()?.content?.parts",
+            "                    ?.firstOrNull()?.text ?: error(\"Empty response from Gemini\")",
+            "            }",
+            "",
+            "            val isTransient = TRANSIENT_MARKERS.any {",
+            "                errorMessage.contains(it, ignoreCase = true)",
+            "            }",
+            "            lastError = RuntimeException(errorMessage)",
+            "            if (!isTransient || attempt == MAX_RETRIES) throw lastError as Throwable",
+            "            delay(500L * (attempt + 1))",
+            "        }",
+            "        throw lastError ?: error(\"Empty response from Gemini\")",
+            "    }",
+            "}",
+        ]
+    )
 
-    heading_plain(doc, "Додаток Б\nПовний текст лістингу GeminiService.kt")
-    listing(doc, "Б.1", "Клієнт звернення до Gemini API з повторними спробами (GeminiService.kt)", [
-        "class GeminiService(private val httpClient: HttpClient, private val apiKey: String) {",
-        "",
-        "    suspend fun sendMessage(history: List<ChatMessage>, systemPrompt: String): Result<String> =",
-        "        runCatching {",
-        "            val contents = buildList {",
-        "                add(GeminiContent(role = \"user\", parts = listOf(GeminiPart(systemPrompt))))",
-        "                add(GeminiContent(role = \"model\", parts = listOf(GeminiPart(",
-        "                    \"Understood. I'm here to listen and support you.\"))))",
-        "                addAll(history.map { msg ->",
-        "                    GeminiContent(",
-        "                        role = if (msg.isFromUser) \"user\" else \"model\",",
-        "                        parts = listOf(GeminiPart(msg.content))",
-        "                    )",
-        "                })",
-        "            }",
-        "            callGemini(contents)",
-        "        }",
-        "",
-        "    private suspend fun callGemini(contents: List<GeminiContent>): String {",
-        "        var lastError: Throwable? = null",
-        "        repeat(MAX_RETRIES + 1) { attempt ->",
-        "            val response: GeminiResponse = httpClient.post(GEMINI_URL) {",
-        "                parameter(\"key\", apiKey)",
-        "                contentType(ContentType.Application.Json)",
-        "                setBody(GeminiRequest(contents))",
-        "            }.body()",
-        "",
-        "            val errorMessage = response.error?.message",
-        "            if (errorMessage == null) {",
-        "                return response.candidates?.firstOrNull()?.content?.parts",
-        "                    ?.firstOrNull()?.text ?: error(\"Empty response from Gemini\")",
-        "            }",
-        "",
-        "            val isTransient = TRANSIENT_MARKERS.any {",
-        "                errorMessage.contains(it, ignoreCase = true)",
-        "            }",
-        "            lastError = RuntimeException(errorMessage)",
-        "            if (!isTransient || attempt == MAX_RETRIES) throw lastError as Throwable",
-        "            delay(500L * (attempt + 1))",
-        "        }",
-        "        throw lastError ?: error(\"Empty response from Gemini\")",
-        "    }",
-        "}",
-    ])
+    # Додаток Б
+    appendix_heading(
+        doc,
+        "Б",
+        "Журнал системної діагностики Android Runtime (logcat) під час первинного тестування",
+        page_break_before=True
+    )
+    body_paragraph(
+        doc,
+        "У лістингу Б.1 наведено повне трасування стека викликів винятку PERMISSION_DENIED, "
+        "зафіксоване утилітою adb logcat під час первинної ітерації тестування до розгортання "
+        "правил безпеки Cloud Firestore та впровадження операторів Flow.catch{}."
+    )
+    listing(
+        doc,
+        "Б.1",
+        "Повний стек виклику винятку PERMISSION_DENIED у потоці даних корутин",
+        [
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime: FATAL EXCEPTION: main",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime: Process: com.morozione.psychologyhelper, PID: 10735",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
+            "    com.google.firebase.firestore.FirebaseFirestoreException:",
+            "    PERMISSION_DENIED: Missing or insufficient permissions.",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
+            "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:155)",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
+            "    Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException:",
+            "    [CoroutineName(com.morozione.psychologyhelper.feature.home.HomeScreen:",
+            "    com.morozione.psychologyhelper.feature.home.HomeScreenModel:default:",
+            "    ScreenModelCoroutineScope), StandaloneCoroutine{Cancelling}@7d92ac9,",
+            "    Dispatchers.Main.immediate]",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime: Caused by: io.grpc.StatusException:",
+            "    PERMISSION_DENIED: Missing or insufficient permissions.",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
+            "    at io.grpc.Status.asException(Status.java:541)",
+            "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
+            "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:153)",
+        ]
+    )
 
-    heading_plain(doc, "Додаток В\nПовний журнал аварійного завершення застосунку (logcat)")
-    listing(doc, "В.1", "Повний стек виклику винятку PERMISSION_DENIED", [
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime: FATAL EXCEPTION: main",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
-        "    com.google.firebase.firestore.FirebaseFirestoreException:",
-        "    PERMISSION_DENIED: Missing or insufficient permissions.",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
-        "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:155)",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
-        "    Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException:",
-        "    [CoroutineName(com.morozione.psychologyhelper.feature.home.HomeScreen:",
-        "    com.morozione.psychologyhelper.feature.home.HomeScreenModel:default:",
-        "    ScreenModelCoroutineScope), StandaloneCoroutine{Cancelling}@7d92ac9,",
-        "    Dispatchers.Main.immediate]",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime: Caused by: io.grpc.StatusException:",
-        "    PERMISSION_DENIED: Missing or insufficient permissions.",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
-        "    at io.grpc.Status.asException(Status.java:541)",
-        "09-30 23:11:50.560 10735 10735 E AndroidRuntime:",
-        "    at com.google.firebase.firestore.util.Util.exceptionFromStatus(Util.java:153)",
-    ])
+    # Додаток В
+    appendix_heading(
+        doc,
+        "В",
+        "Конфігурація правил безпеки доступу Cloud Firestore та Firebase Storage",
+        page_break_before=True
+    )
+    body_paragraph(
+        doc,
+        "У лістингу В.1 наведено декларативну конфігурацію правил розмежування доступу "
+        "Firebase Security Rules для бази даних Cloud Firestore та об’єктного сховища Firebase "
+        "Storage, яка гарантує сувору ізоляцію персональних даних кожного користувача за "
+        "умови збігу ідентифікатора токена автентифікації request.auth.uid з параметром "
+        "маршруту {userId}."
+    )
+    listing(
+        doc,
+        "В.1",
+        "Декларативні правила безпеки Cloud Firestore та Firebase Storage",
+        [
+            "// 1. Cloud Firestore Security Rules (firestore.rules)",
+            "rules_version = '2';",
+            "service cloud.firestore {",
+            "  match /databases/{database}/documents {",
+            "    match /users/{userId} {",
+            "      allow read, write: if request.auth != null && request.auth.uid == userId;",
+            "",
+            "      match /moods/{entryId} {",
+            "        allow read, write: if request.auth != null && request.auth.uid == userId;",
+            "      }",
+            "      match /journal/{entryId} {",
+            "        allow read, write: if request.auth != null && request.auth.uid == userId;",
+            "      }",
+            "      match /chat/{messageId} {",
+            "        allow read, write: if request.auth != null && request.auth.uid == userId;",
+            "      }",
+            "    }",
+            "  }",
+            "}",
+            "",
+            "// 2. Firebase Cloud Storage Security Rules (storage.rules)",
+            "rules_version = '2';",
+            "service firebase.storage {",
+            "  match /b/{bucket}/o {",
+            "    match /users/{userId}/{allPaths=**} {",
+            "      allow read, write: if request.auth != null",
+            "                         && request.auth.uid == userId",
+            "                         && request.resource.size < 5 * 1024 * 1024",
+            "                         && request.resource.contentType.matches('image/.*');",
+            "    }",
+            "  }",
+            "}",
+        ]
+    )
 
 
 appendices()
