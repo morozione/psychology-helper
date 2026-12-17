@@ -160,3 +160,58 @@ entry (`<code> <title>` / `<description>`), newest entry at the top, one blank l
 - The newest entry's one-line `<description>` is used verbatim as the Firebase App Distribution release
   notes in `distribute.yml` (overridable via the `release_notes` manual-dispatch input; `distribute.yml`
   also re-validates `<code>` against the entry count before building, failing fast on a bad bump).
+
+## Master's Thesis (`documents/`) & Automated Normokontrol Validator
+
+The `documents/` directory contains Ivan Moroz's Master's qualification thesis (`Кваліфікаційна робота магістра`, LNTU 2026, specialty `F2 «Інженерія програмного забезпечення»`, group `ІПЗм-21`) and the automated Python pipeline that generates and validates it.
+
+### Key Files in `documents/`
+- **`documents/2026 F2 магістр Мороз ІС.docx`** — The current, directly edited Master's thesis, as requested by the user on 2026-10-26. Treat this DOCX as the source of truth and preserve direct edits. The historical `generate_thesis.py` does not contain the reviewed corrections and now refuses to overwrite the document unless explicitly given `--overwrite-reviewed-document`. Do not regenerate the thesis as a routine editing step. The pre-review original is retained in `documents/backups/`.
+- **`documents/Методичні_вказівки_до_кваліфікаційної_роботи_магістра_2026.pdf`** — Official 2026 LNTU methodical guidelines (`ДСТУ 3008:2015` / `ДСТУ 8302:2015`).
+- **`documents/Програма_Переддипломна_практика_іпз_магістр_2026.pdf`** — Pre-diploma internship program.
+- **`documents/121_2025_ІПЗмз21_Бик ВМ.(ПЗ).docx`**, **`2025 121 магістр Шмаровоз СВ.docx`**, **`2025 121 магістр Тимчук ВВ.docx`** — Reference examples of 2025 Master's theses from the same department.
+- **`documents/scripts/build_thesis.py`** — Low-level `python-docx` formatting helpers enforcing `ДСТУ 3008:2015`:
+  - `normalize_ua(text)` automatically converts straight ASCII apostrophes `'` inside words to typographical `’` (`U+2019`) and inserts non-breaking spaces (`\u00A0`) between surnames and initials (e.g., `Мороз І. С.`, `Андрущак І. Є.`).
+  - `heading1`, `heading2`, `heading3`, `heading_plain`, `appendix_heading` set `w:outlineLvl` (`0` and `1`) so Word's `TOC \o "1-2"` updates automatically.
+  - `formula`, `figure`, `listing`, `simple_table`, `bullet_list`, `lettered_list` enforce exact margins, indentations, and caption rules.
+- **`documents/scripts/generate_thesis.py`** — Full content generator for `documents/2026 F2 магістр Мороз ІС.docx` (~65 pages, >10,200 words, 19 figures, 13 numbered tables, 9 code listings, 8 numbered formulas, 23 references, 3 appendices `Додаток А, Б, В`).
+- **`documents/scripts/make_diagrams.py`** — Matplotlib generator for the 6 architectural and experimental PNG diagrams in `documents/screenshots/` (`diagram_architecture.png`, `diagram_mvi.png`, `diagram_firestore.png`, `diagram_sequence.png`, `diagram_startup.png`, `diagram_memory.png`).
+- **`documents/scripts/validate_thesis.py`** — Automated Normokontrol & Smart Validator checking 23 rule groups (`R01`–`R20` + `S01`–`S05`). Exits with code `0` only if all 23 groups pass.
+
+### Historical Generation and Current Validation
+The generation commands below describe the old workflow; they are not the workflow for editing the reviewed thesis. Use direct DOCX edits, update the contents, render and inspect the result, and run the validator. The validator's passing status does not establish research validity or current pagination.
+Requires Python 3 with `python-docx` and `matplotlib` installed:
+
+```bash
+# 1. (Optional) Regenerate architecture & benchmark diagrams in documents/screenshots/
+python3 documents/scripts/make_diagrams.py
+
+# 2. Regenerate documents/2026 F2 магістр Мороз ІС.docx
+python3 documents/scripts/generate_thesis.py
+
+# 3. Run the 24-rule Normokontrol + Smart validator (must pass 24/24)
+python3 documents/scripts/validate_thesis.py
+```
+
+### Summary of Enforced Rules in `validate_thesis.py` (Must Not Be Broken)
+1. **Standard Normokontrol Rules (`R01`–`R20`):**
+   - `R01`: File name `2026 F2 магістр Мороз ІС.docx`; zero mixed Cyrillic/Latin homoglyphs inside words (anti-plagiarism requirement, p. 11).
+   - `R02`: Exact order of 12 mandatory structural sections (`ТИТУЛЬНИЙ АРКУШ` → `ЗАВДАННЯ` → `АНОТАЦІЯ` → `ABSTRACT` → `ЗМІСТ` → `ВСТУП` → `РОЗДІЛ 1` → `РОЗДІЛ 2` → `РОЗДІЛ 3` → `ВИСНОВКИ` → `СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ` → `ДОДАТКИ`).
+   - `R03–R05`: All mandatory fields on Title Page (group `ІПЗм-21`, specialty `F2 «Інженерія програмного забезпечення»`, single-spaced `14 pt` so Title Page height is `≤ 680 pt` and fits strictly on 1 A4 page), `ЗАВДАННЯ` (item 5 graphic counts must equal actual counts in body: `19 рисунків, 13 таблиць, 9 лістингів`), `АНОТАЦІЯ` and `ABSTRACT`.
+   - `R06`: Auto-updating Word `TOC \o "1-2"` field + `w:outlineLvl` markers.
+   - `R07`: All 10 mandatory `ВСТУП` rubrics; *Мета дослідження* must not start with `"Дослідження..."` or `"Вивчення..."` (p. 13); *Наукова новизна* must state degree of novelty (*удосконалено / дістав подальшого розвитку*).
+   - `R08–R09`: Subsections `1.1–1.3`, `2.1–2.2`, `3.1–3.2`, introductory bridge paragraph after each `РОЗДІЛ X` heading, `Висновки до розділу X`, and full general `ВИСНОВКИ`.
+   - `R10–R13`: A4 (`210×297 mm`), margins `left 30 mm, right 10 mm, top 20 mm, bottom 20 mm`, header/footer `10 mm`, page number in top-right header (`12 pt`, no period, suppressed on title page via `different_first_page_header_footer`), Times New Roman `14 pt`, `1.5` line spacing, `1.25 cm` first-line indent, typographical apostrophe `’`.
+   - `R14–R20`: Figures (`Рисунок X.Y – Назва` centered below, with `Джерело: ...`), Tables (`Таблиця X.Y – Назва` above with `1.25 cm` indent, `12 pt` single-spaced cells), Listings (`Лістинг X.Y – Назва` centered above, `Consolas 12 pt` between horizontal borders, `Кінець лістингу X.Y` centered below), Formulas (centered with right-aligned `(X.Y)` tab stop, followed by `де ` without colon), Bibliography (`ДСТУ 8302:2015`, 100% cited), Appendices (`ДОДАТКИ` title page + `Додаток А, Б, В` sentence-case).
+2. **Smart Validation Rules (`S01`–`S06`):**
+   - `S01`: Strict ascending first-appearance order `[1..23]` of citations in text/tables, semantic keyword match between each cited reference and its citing paragraph, valid `https://` URL/DOI + `(дата звернення: ...)`.
+   - `S02`: Gap-free sequential numbering of all figures, tables, listings, and formulas, plus callout proximity (referenced immediately before placement).
+   - `S03`: Zero double spaces, zero spaces before punctuation, zero `" - "` space-hyphen-space in prose (use `" – "` en-dash in prose or `" − "` minus in math), zero em-dash `"—"` in prose, balanced `«...»` quotes with no inner spaces, zero straight `"` quotes in prose, zero Russian characters (`ы, э, ъ, ё`), non-breaking spaces `\u00A0` in all surname+initials.
+   - `S04`: List punctuation (introductory paragraph ends with `:`, list items start with lowercase letter, non-final items end with `;`, final item ends with `.`).
+   - `S05`: 100% (`113/113`) of the `.kt` files/classes in the repository are covered in the thesis text/tables; zero phantom `.kt` files; main-body listings `≤ 35` lines.
+   - `S06`: All main-body paragraphs have `space_before = 0 pt, space_after = 0 pt`; explicit single empty paragraphs (`""`) separate headings, figures, tables, listings, and formulas per pp. 19–23; zero consecutive blank paragraphs in the main body; zero bold/italic/underline runs in ordinary prose (p. 19).
+
+### Recent Kotlin Codebase Fixes (Already Applied & Reflected in Thesis Chapter 3)
+- `shared/feature/home/src/commonMain/kotlin/com/morozione/psychologyhelper/feature/home/BreathingExerciseScreen.kt`: Added `BreathingStep` and `BreathingExerciseScreenModel.configure(title)` so `"Box Breathing"` runs the `4-4-4-4s` cycle (`boxBreathingSteps`) and `"4-7-8 Breathing"` runs the `4-7-8s` cycle (`default478Steps`).
+- Added `.catch { e -> reduce { copy(isLoading = false, error = e.message) } }` error handling to Firestore `Flow` streams in `HomeScreenModel.kt`, `InsightsScreenModel.kt` (plus local fallback insight text when Gemini API fails), `JournalScreenModel.kt`, `ChatScreenModel.kt`, and `ProfileScreenModel.kt`.
+
