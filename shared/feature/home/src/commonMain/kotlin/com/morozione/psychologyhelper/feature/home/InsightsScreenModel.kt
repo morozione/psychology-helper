@@ -9,6 +9,7 @@ import com.morozione.psychologyhelper.domain.usecase.mood.GetMoodEntriesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,39 +49,44 @@ class InsightsScreenModel(
 
     private fun load(userId: String) {
         screenModelScope.launch {
-            getMoodEntriesUseCase(userId).collectLatest { entries ->
-                val tz = TimeZone.currentSystemDefault()
-                val now = Clock.System.now()
-                val sevenDaysAgo = now.minus(7, DateTimeUnit.DAY, tz)
+            getMoodEntriesUseCase(userId)
+                .catch { reduce { copy(isLoading = false) } }
+                .collectLatest { entries ->
+                    val tz = TimeZone.currentSystemDefault()
+                    val now = Clock.System.now()
+                    val sevenDaysAgo = now.minus(7, DateTimeUnit.DAY, tz)
 
-                val weekEntries = entries.filter { entry ->
-                    Instant.fromEpochMilliseconds(entry.timestamp) >= sevenDaysAgo
-                }
-
-                val bestMood = entries.minByOrNull { it.mood.ordinal }
-                reduce {
-                    copy(
-                        weekEntries = weekEntries,
-                        totalEntries = entries.size,
-                        bestMoodLabel = bestMood?.mood?.label ?: "-",
-                        isLoading = false
-                    )
-                }
-
-                if (weekEntries.isNotEmpty()) {
-                    reduce { copy(isLoadingInsight = true) }
-                    val moodList = weekEntries.joinToString(", ") { entry ->
-                        val dt = Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz)
-                        val month = dt.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-                        "${entry.mood.label} on $month ${dt.dayOfMonth}"
+                    val weekEntries = entries.filter { entry ->
+                        Instant.fromEpochMilliseconds(entry.timestamp) >= sevenDaysAgo
                     }
-                    val prompt = "The user's mood entries this week: $moodList. Give a 2-sentence empathetic insight about their emotional patterns."
-                    chatRepository.generateInsight(prompt).fold(
-                        onSuccess = { insight -> reduce { copy(weeklyInsight = insight, isLoadingInsight = false) } },
-                        onFailure = { reduce { copy(isLoadingInsight = false) } }
-                    )
+
+                    val bestMood = entries.minByOrNull { it.mood.ordinal }
+                    reduce {
+                        copy(
+                            weekEntries = weekEntries,
+                            totalEntries = entries.size,
+                            bestMoodLabel = bestMood?.mood?.label ?: "-",
+                            isLoading = false
+                        )
+                    }
+
+                    if (weekEntries.isNotEmpty()) {
+                        reduce { copy(isLoadingInsight = true) }
+                        val moodList = weekEntries.joinToString(", ") { entry ->
+                            val dt = Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz)
+                            val month = dt.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+                            "${entry.mood.label} on $month ${dt.dayOfMonth}"
+                        }
+                        val prompt = "The user's mood entries this week: $moodList. Give a 2-sentence empathetic insight about their emotional patterns."
+                        chatRepository.generateInsight(prompt).fold(
+                            onSuccess = { insight -> reduce { copy(weeklyInsight = insight, isLoadingInsight = false) } },
+                            onFailure = {
+                                val fallback = "You've logged ${weekEntries.size} mood check-in(s) this week, with ${bestMood?.mood?.label ?: "steady"} moments standing out. Keep checking in daily to build self-awareness."
+                                reduce { copy(weeklyInsight = fallback, isLoadingInsight = false) }
+                            }
+                        )
+                    }
                 }
-            }
         }
     }
 

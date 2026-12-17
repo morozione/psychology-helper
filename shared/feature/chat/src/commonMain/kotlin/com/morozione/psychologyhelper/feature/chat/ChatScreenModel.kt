@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
@@ -76,9 +77,13 @@ class ChatScreenModel(
         if (userId.isBlank()) return
         screenModelScope.launch {
             reduce { copy(isLoading = true, error = null) }
-            chatRepository.getChatHistory(userId).collectLatest { messages ->
-                reduce { copy(messages = messages, isLoading = false) }
-            }
+            chatRepository.getChatHistory(userId)
+                .catch { e ->
+                    reduce { copy(isLoading = false, error = e.message ?: "Failed to load chat history") }
+                }
+                .collectLatest { messages ->
+                    reduce { copy(messages = messages, isLoading = false) }
+                }
         }
     }
 

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -71,19 +72,25 @@ class ProfileScreenModel(
         if (currentUserId == userId) return
         currentUserId = userId
         screenModelScope.launch {
-            getMoodEntriesUseCase(userId).collectLatest { entries ->
-                reduce { copy(moodEntryCount = entries.size) }
-            }
+            getMoodEntriesUseCase(userId)
+                .catch { e -> reduce { copy(error = e.message) } }
+                .collectLatest { entries ->
+                    reduce { copy(moodEntryCount = entries.size) }
+                }
         }
         screenModelScope.launch {
-            getJournalEntriesUseCase(userId).collectLatest { entries ->
-                reduce { copy(journalEntryCount = entries.size) }
-            }
+            getJournalEntriesUseCase(userId)
+                .catch { e -> reduce { copy(error = e.message) } }
+                .collectLatest { entries ->
+                    reduce { copy(journalEntryCount = entries.size) }
+                }
         }
         screenModelScope.launch {
-            getUserProfileUseCase(userId).collectLatest { profile ->
-                reduce { copy(photoUrl = profile.photoUrl) }
-            }
+            getUserProfileUseCase(userId)
+                .catch { e -> reduce { copy(error = e.message) } }
+                .collectLatest { profile ->
+                    reduce { copy(photoUrl = profile.photoUrl) }
+                }
         }
     }
 

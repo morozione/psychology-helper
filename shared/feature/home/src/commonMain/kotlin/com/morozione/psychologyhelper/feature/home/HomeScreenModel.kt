@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
@@ -78,24 +79,34 @@ class HomeScreenModel(
 
     private fun loadData() {
         screenModelScope.launch {
-            getCurrentUserUseCase().filterNotNull().collectLatest { user ->
-                reduce { copy(user = user, isLoading = false) }
-                getMoodEntriesUseCase(user.id).collectLatest { entries ->
-                    val tz = TimeZone.currentSystemDefault()
-                    val today = Clock.System.now().toLocalDateTime(tz).date
-                    val hasTodayEntry = entries.any { entry ->
-                        Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz).date == today
-                    }
-                    val streak = calculateStreak(entries, today, tz)
-                    reduce {
-                        copy(
-                            recentMoodEntries = entries.take(3),
-                            streakDays = streak,
-                            hasTodayEntry = hasTodayEntry
-                        )
-                    }
+            getCurrentUserUseCase()
+                .filterNotNull()
+                .catch { e ->
+                    reduce { copy(isLoading = false, error = e.message ?: "Failed to load user") }
                 }
-            }
+                .collectLatest { user ->
+                    reduce { copy(user = user, isLoading = false, error = null) }
+                    getMoodEntriesUseCase(user.id)
+                        .catch { e ->
+                            reduce { copy(isLoading = false, error = e.message ?: "Failed to load mood entries") }
+                        }
+                        .collectLatest { entries ->
+                            val tz = TimeZone.currentSystemDefault()
+                            val today = Clock.System.now().toLocalDateTime(tz).date
+                            val hasTodayEntry = entries.any { entry ->
+                                Instant.fromEpochMilliseconds(entry.timestamp).toLocalDateTime(tz).date == today
+                            }
+                            val streak = calculateStreak(entries, today, tz)
+                            reduce {
+                                copy(
+                                    recentMoodEntries = entries.take(3),
+                                    streakDays = streak,
+                                    hasTodayEntry = hasTodayEntry,
+                                    error = null
+                                )
+                            }
+                        }
+                }
         }
     }
 

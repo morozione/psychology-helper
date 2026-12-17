@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,18 +51,22 @@ class JournalScreenModel(
             is JournalIntent.DeleteEntry -> deleteEntry(intent.entryId)
             is JournalIntent.Retry -> {
                 reduce { copy(error = null, isLoading = true) }
-                if (currentUserId.isNotBlank()) initialize(currentUserId)
+                if (currentUserId.isNotBlank()) initialize(currentUserId, force = true)
             }
         }
     }
 
-    private fun initialize(userId: String) {
-        if (currentUserId == userId) return
+    private fun initialize(userId: String, force: Boolean = false) {
+        if (!force && currentUserId == userId) return
         currentUserId = userId
         screenModelScope.launch {
-            getJournalEntriesUseCase(userId).collectLatest { entries ->
-                reduce { copy(entries = entries, isLoading = false) }
-            }
+            getJournalEntriesUseCase(userId)
+                .catch { e ->
+                    reduce { copy(isLoading = false, error = e.message ?: "Failed to load journal entries") }
+                }
+                .collectLatest { entries ->
+                    reduce { copy(entries = entries, isLoading = false, error = null) }
+                }
         }
     }
 
