@@ -2,13 +2,19 @@ package com.morozione.psychologyhelper.data.di
 
 import com.morozione.psychologyhelper.data.getGeminiApiKey
 import com.morozione.psychologyhelper.data.remote.GeminiService
+import com.morozione.psychologyhelper.data.repository.AssistantRepositoryImpl
 import com.morozione.psychologyhelper.data.repository.AuthRepositoryImpl
 import com.morozione.psychologyhelper.data.repository.ChatRepositoryImpl
+import com.morozione.psychologyhelper.data.repository.CheckpointRepositoryImpl
+import com.morozione.psychologyhelper.data.repository.DailyPlanRepositoryImpl
 import com.morozione.psychologyhelper.data.repository.JournalRepositoryImpl
 import com.morozione.psychologyhelper.data.repository.MoodRepositoryImpl
 import com.morozione.psychologyhelper.data.repository.UserRepositoryImpl
+import com.morozione.psychologyhelper.domain.repository.AssistantRepository
 import com.morozione.psychologyhelper.domain.repository.AuthRepository
 import com.morozione.psychologyhelper.domain.repository.ChatRepository
+import com.morozione.psychologyhelper.domain.repository.CheckpointRepository
+import com.morozione.psychologyhelper.domain.repository.DailyPlanRepository
 import com.morozione.psychologyhelper.domain.repository.JournalRepository
 import com.morozione.psychologyhelper.domain.repository.MoodRepository
 import com.morozione.psychologyhelper.domain.repository.UserRepository
@@ -44,4 +50,7 @@ val dataModule = module {
     }
     single { GeminiService(get(), apiKey = getGeminiApiKey()) }
     single<ChatRepository> { ChatRepositoryImpl(get(), get(), get()) }
+    single<CheckpointRepository> { CheckpointRepositoryImpl(get()) }
+    single<DailyPlanRepository> { DailyPlanRepositoryImpl(get()) }
+    single<AssistantRepository> { AssistantRepositoryImpl(get()) }
 }

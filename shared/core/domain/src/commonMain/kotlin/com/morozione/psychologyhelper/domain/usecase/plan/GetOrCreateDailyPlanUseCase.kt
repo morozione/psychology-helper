@@ -1,0 +1,83 @@
+package com.morozione.psychologyhelper.domain.usecase.plan
+
+import com.morozione.psychologyhelper.domain.entity.Checkpoint
+import com.morozione.psychologyhelper.domain.entity.CheckpointType
+import com.morozione.psychologyhelper.domain.entity.DailyPlan
+import com.morozione.psychologyhelper.domain.entity.DailyPlanItem
+import com.morozione.psychologyhelper.domain.entity.DailyPlanItemDraft
+import com.morozione.psychologyhelper.domain.entity.PlanAction
+import com.morozione.psychologyhelper.domain.repository.AssistantRepository
+import com.morozione.psychologyhelper.domain.repository.ChatRepository
+import com.morozione.psychologyhelper.domain.repository.CheckpointRepository
+import com.morozione.psychologyhelper.domain.repository.DailyPlanRepository
+
+/**
+ * Returns today's plan, generating it on the first request of the day. Generation uses the AI when
+ * available and falls back to a rule-based plan, so the feature also works without Gemini (e.g. iOS).
+ */
+class GetOrCreateDailyPlanUseCase(
+    private val dailyPlanRepository: DailyPlanRepository,
+    private val checkpointRepository: CheckpointRepository,
+    private val assistantRepository: AssistantRepository,
+    private val chatRepository: ChatRepository
+) {
+    suspend operator fun invoke(userId: String, date: String, nowMillis: Long): Result<DailyPlan> = runCatching {
+        dailyPlanRepository.getPlan(userId, date)?.let { return@runCatching it }
+
+        val openCheckpoints = runCatching { checkpointRepository.getOpenCheckpoints(userId) }
+            .getOrDefault(emptyList())
+        val openIds = openCheckpoints.map { it.id }.toSet()
+
+        val aiDrafts = assistantRepository.generateDailyPlan(buildContext(userId, openCheckpoints))
+            .getOrNull()
+            .orEmpty()
+            .filter { it.text.isNotBlank() }
+            .map { draft -> if (draft.checkpointId in openIds) draft else draft.copy(checkpointId = null) }
+
+        val drafts = aiDrafts.ifEmpty { fallbackDrafts(openCheckpoints) }.take(MAX_ITEMS)
+        val plan = DailyPlan(
+            date = date,
+            items = drafts.mapIndexed { index, draft ->
+                DailyPlanItem(
+                    id = "${date}_$index",
+                    text = draft.text.trim(),
+                    action = draft.action,
+                    checkpointId = draft.checkpointId
+                )
+            },
+            generatedAt = nowMillis
+        )
+        dailyPlanRepository.savePlan(userId, plan).getOrThrow()
+        plan
+    }
+
+    private suspend fun buildContext(userId: String, openCheckpoints: List<Checkpoint>): String = buildString {
+        appendLine(chatRepository.getMoodContext(userId))
+        if (openCheckpoints.isNotEmpty()) {
+            appendLine("Open checkpoints (id | type | title | details):")
+            openCheckpoints.forEach { appendLine("${it.id} | ${it.type.name} | ${it.title} | ${it.details}") }
+        } else {
+            appendLine("The user has no open checkpoints yet.")
+        }
+        val previous = runCatching { dailyPlanRepository.getRecentPlans(userId, 1) }.getOrDefault(emptyList())
+        previous.firstOrNull()?.items?.filterNot { it.isDone }?.takeIf { it.isNotEmpty() }?.let { items ->
+            appendLine("Items left undone in the previous plan: ${items.joinToString("; ") { it.text }}")
+        }
+    }
+
+    private fun fallbackDrafts(openCheckpoints: List<Checkpoint>): List<DailyPlanItemDraft> = buildList {
+        openCheckpoints.filter { it.type == CheckpointType.ACTION }.take(2).forEach {
+            add(DailyPlanItemDraft("Try: ${it.title}", PlanAction.NONE, it.id))
+        }
+        openCheckpoints.firstOrNull { it.type == CheckpointType.TOPIC }?.let {
+            add(DailyPlanItemDraft("Talk it through in chat: ${it.title}", PlanAction.CHAT, it.id))
+        }
+        add(DailyPlanItemDraft("Do a 4-7-8 breathing exercise", PlanAction.BREATHING, null))
+        add(DailyPlanItemDraft("Log how you feel today", PlanAction.MOOD, null))
+        add(DailyPlanItemDraft("Write three lines in your journal", PlanAction.JOURNAL, null))
+    }
+
+    private companion object {
+        const val MAX_ITEMS = 4
+    }
+}

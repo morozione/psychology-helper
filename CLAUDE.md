@@ -62,6 +62,21 @@ Play Integrity to work.
 console, re-download `composeApp/google-services.json` and update that constant from its new
 `oauth_client` entry (`client_type: 3`).
 
+## Chat sessions, checkpoints & daily plan
+
+The chat is session-based, not one endless log. Firestore layout under `users/{uid}/`:
+
+- `chatSessions/{id}` — `startedAt`, `lastActivityAt`, `endedAt`, `active`, `summary`, `riskFlag`, `isAnalyzed`, optional `focusCheckpointId`/`focusTitle`.
+- `chat/{id}` — messages, now with `sessionId` and an `expireAt` **Timestamp** (message time + 7 days).
+- `checkpoints/{id}` — follow-ups extracted from a finished session (`TOPIC`/`ACTION`/`INSIGHT`, `OPEN`/`DONE`/`DISMISSED`). Ids are `<sessionId>_<n>`, so a retried analysis overwrites instead of duplicating.
+- `dailyPlans/{yyyy-MM-dd}` — 2–4 checkbox items, generated once per day on the first Home load.
+
+A session ends via the ✓ button or after 30 min of inactivity (checked by `ResumeChatUseCase` when the chat opens). `FinishChatSessionUseCase` asks Gemini (JSON mode) for a summary + checkpoints; a `riskFlag` conversation creates **no** checkpoints and shows a support card instead. If analysis fails, the session stays `isAnalyzed=false` and is retried on the next chat open. The assistant gets past-session summaries, open checkpoints and unfinished plan items as context instead of the full raw history. The daily plan falls back to rule-based items when Gemini is unavailable (e.g. iOS, where the key is stubbed).
+
+**Manual Firebase console setup (not in code):**
+- Firestore → TTL policies → add collection group `chat`, field `expireAt`. Until it's enabled, `ChatRepository.purgeExpiredMessages` still deletes old messages client-side whenever the chat opens.
+- Queries filter on a single field (`sessionId`, `active`, `isAnalyzed`, `status`, `timestamp`) and sort client-side, so no composite indexes are needed.
+
 ## Module architecture
 
 Gradle modules (see `settings.gradle.kts`):

@@ -2,12 +2,17 @@ package com.morozione.psychologyhelper.feature.home
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import com.morozione.psychologyhelper.domain.entity.DailyPlan
 import com.morozione.psychologyhelper.domain.entity.Mood
 import com.morozione.psychologyhelper.domain.entity.MoodEntry
 import com.morozione.psychologyhelper.domain.entity.User
+import com.morozione.psychologyhelper.domain.repository.DailyPlanRepository
 import com.morozione.psychologyhelper.domain.usecase.auth.GetCurrentUserUseCase
 import com.morozione.psychologyhelper.domain.usecase.mood.AddMoodEntryUseCase
 import com.morozione.psychologyhelper.domain.usecase.mood.GetMoodEntriesUseCase
+import com.morozione.psychologyhelper.domain.usecase.plan.GetOrCreateDailyPlanUseCase
+import com.morozione.psychologyhelper.domain.usecase.plan.SetPlanItemDoneUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -35,7 +40,10 @@ data class HomeState(
     val hasTodayEntry: Boolean = false,
     val isLoading: Boolean = true,
     val error: String? = null,
-    val selectedTab: BottomTab = BottomTab.HOME
+    val selectedTab: BottomTab = BottomTab.HOME,
+    val dailyPlan: DailyPlan? = null,
+    val isPlanLoading: Boolean = false,
+    val planError: String? = null
 )
 
 sealed class HomeIntent {
@@ -43,6 +51,8 @@ sealed class HomeIntent {
     object Retry : HomeIntent()
     data class LogMood(val mood: Mood) : HomeIntent()
     data class SelectTab(val tab: BottomTab) : HomeIntent()
+    data class TogglePlanItem(val itemId: String, val isDone: Boolean) : HomeIntent()
+    object RetryPlan : HomeIntent()
 }
 
 sealed class HomeEffect {
@@ -52,8 +62,13 @@ sealed class HomeEffect {
 class HomeScreenModel(
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val getMoodEntriesUseCase: GetMoodEntriesUseCase,
-    private val addMoodEntryUseCase: AddMoodEntryUseCase
+    private val addMoodEntryUseCase: AddMoodEntryUseCase,
+    private val getOrCreateDailyPlan: GetOrCreateDailyPlanUseCase,
+    private val setPlanItemDone: SetPlanItemDoneUseCase,
+    private val dailyPlanRepository: DailyPlanRepository
 ) : ScreenModel {
+
+    private var planJob: Job? = null
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -74,6 +89,39 @@ class HomeScreenModel(
             }
             is HomeIntent.LogMood -> logMood(intent.mood)
             is HomeIntent.SelectTab -> reduce { copy(selectedTab = intent.tab) }
+            is HomeIntent.TogglePlanItem -> togglePlanItem(intent.itemId, intent.isDone)
+            is HomeIntent.RetryPlan -> _state.value.user?.id?.let { loadPlan(it) }
+        }
+    }
+
+    private fun loadPlan(userId: String) {
+        planJob?.cancel()
+        planJob = screenModelScope.launch {
+            val now = Clock.System.now()
+            val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+            reduce { copy(isPlanLoading = true, planError = null) }
+            getOrCreateDailyPlan(userId, today, now.toEpochMilliseconds()).onFailure { e ->
+                reduce { copy(isPlanLoading = false, planError = e.message ?: "Couldn't prepare today's plan") }
+                return@launch
+            }
+            dailyPlanRepository.observePlan(userId, today)
+                .catch { e -> reduce { copy(isPlanLoading = false, planError = e.message) } }
+                .collectLatest { plan -> reduce { copy(dailyPlan = plan, isPlanLoading = false) } }
+        }
+    }
+
+    private fun togglePlanItem(itemId: String, isDone: Boolean) {
+        val userId = _state.value.user?.id ?: return
+        val plan = _state.value.dailyPlan ?: return
+        // Optimistic update so the checkbox reacts instantly; the snapshot listener confirms it.
+        reduce {
+            copy(dailyPlan = plan.copy(items = plan.items.map { if (it.id == itemId) it.copy(isDone = isDone) else it }))
+        }
+        screenModelScope.launch {
+            setPlanItemDone(userId, plan, itemId, isDone).onFailure { e ->
+                reduce { copy(dailyPlan = plan) }
+                _effects.emit(HomeEffect.ShowError(e.message ?: "Failed to update the plan"))
+            }
         }
     }
 
@@ -86,6 +134,7 @@ class HomeScreenModel(
                 }
                 .collectLatest { user ->
                     reduce { copy(user = user, isLoading = false, error = null) }
+                    loadPlan(user.id)
                     getMoodEntriesUseCase(user.id)
                         .catch { e ->
                             reduce { copy(isLoading = false, error = e.message ?: "Failed to load mood entries") }

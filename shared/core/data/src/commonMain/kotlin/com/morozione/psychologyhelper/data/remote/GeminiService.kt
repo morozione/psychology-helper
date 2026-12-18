@@ -12,7 +12,13 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class GeminiRequest(val contents: List<GeminiContent>)
+data class GeminiRequest(
+    val contents: List<GeminiContent>,
+    val generationConfig: GeminiGenerationConfig? = null
+)
+
+@Serializable
+data class GeminiGenerationConfig(val responseMimeType: String)
 
 @Serializable
 data class GeminiContent(val role: String, val parts: List<GeminiPart>)
@@ -62,13 +68,24 @@ class GeminiService(private val httpClient: HttpClient, private val apiKey: Stri
         callGemini(contents)
     }
 
-    private suspend fun callGemini(contents: List<GeminiContent>): String {
+    /** Asks Gemini for a JSON-only reply; callers still parse defensively. */
+    suspend fun generateJson(prompt: String): Result<String> = runCatching {
+        val contents = listOf(
+            GeminiContent(role = "user", parts = listOf(GeminiPart(prompt)))
+        )
+        callGemini(contents, GeminiGenerationConfig(responseMimeType = "application/json"))
+    }
+
+    private suspend fun callGemini(
+        contents: List<GeminiContent>,
+        generationConfig: GeminiGenerationConfig? = null
+    ): String {
         var lastError: Throwable? = null
         repeat(MAX_RETRIES + 1) { attempt ->
             val response: GeminiResponse = httpClient.post(GEMINI_URL) {
                 parameter("key", apiKey)
                 contentType(ContentType.Application.Json)
-                setBody(GeminiRequest(contents))
+                setBody(GeminiRequest(contents, generationConfig))
             }.body()
 
             val errorMessage = response.error?.message
