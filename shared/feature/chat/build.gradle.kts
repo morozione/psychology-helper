@@ -33,8 +33,13 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.compose.components.resources)
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.morozione.psychologyhelper.feature.chat.resources"
 }
 
 android {

@@ -1,5 +1,8 @@
 package com.morozione.psychologyhelper.ui.component
 
+import com.morozione.psychologyhelper.ui.resources.common_try_again
+import com.morozione.psychologyhelper.ui.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +34,6 @@ fun ErrorContent(
         Spacer(Modifier.height(Dimens.spaceLg))
         Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Dimens.spaceLg))
-        PsychologyButton(text = "Try Again", onClick = onRetry)
+        PsychologyButton(text = stringResource(Res.string.common_try_again), onClick = onRetry)
     }
 }

@@ -12,6 +12,9 @@ two lines:
 Add a new entry at the top before opening a PR that should ship a new build — see the `release-version`
 skill.
 
+7 0.7.0
+The app is now available in Ukrainian, and the assistant answers in your language.
+
 6 0.6.0
 Chat now works in sessions that are summarised into checkpoints, old messages clear themselves after 7 days, and Home shows a daily plan with checkboxes.
 

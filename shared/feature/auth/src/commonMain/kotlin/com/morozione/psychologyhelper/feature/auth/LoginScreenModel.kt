@@ -4,6 +4,10 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.morozione.psychologyhelper.domain.usecase.auth.LoginUseCase
 import com.morozione.psychologyhelper.domain.usecase.auth.LoginWithGoogleUseCase
+import com.morozione.psychologyhelper.feature.auth.resources.Res
+import com.morozione.psychologyhelper.feature.auth.resources.login_error_empty_fields
+import com.morozione.psychologyhelper.feature.auth.resources.login_error_failed
+import com.morozione.psychologyhelper.feature.auth.resources.login_error_google_failed
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -12,6 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class LoginState(
     val email: String = "",
@@ -55,9 +60,11 @@ class LoginScreenModel(
 
     private fun onGoogleSignInResult(idToken: String?, error: String?) {
         if (idToken == null) {
-            val msg = error ?: "Google sign-in failed"
-            reduce { copy(error = msg) }
-            screenModelScope.launch { _effects.emit(LoginEffect.ShowError(msg)) }
+            screenModelScope.launch {
+                val msg = error ?: getString(Res.string.login_error_google_failed)
+                reduce { copy(error = msg) }
+                _effects.emit(LoginEffect.ShowError(msg))
+            }
             return
         }
         screenModelScope.launch {
@@ -67,7 +74,7 @@ class LoginScreenModel(
                 // App.kt observes auth state changes and navigates to HomeScreen automatically.
                 reduce { copy(isLoading = false) }
             } else {
-                val msg = result.exceptionOrNull()?.message ?: "Google sign-in failed"
+                val msg = result.exceptionOrNull()?.message ?: getString(Res.string.login_error_google_failed)
                 reduce { copy(isLoading = false, error = msg) }
                 _effects.emit(LoginEffect.ShowError(msg))
             }
@@ -78,9 +85,11 @@ class LoginScreenModel(
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (email.isBlank() || password.isBlank()) {
-            val msg = "Email and password cannot be empty"
-            reduce { copy(error = msg) }
-            screenModelScope.launch { _effects.emit(LoginEffect.ShowError(msg)) }
+            screenModelScope.launch {
+                val msg = getString(Res.string.login_error_empty_fields)
+                reduce { copy(error = msg) }
+                _effects.emit(LoginEffect.ShowError(msg))
+            }
             return
         }
         screenModelScope.launch {
@@ -90,7 +99,7 @@ class LoginScreenModel(
                 // App.kt observes auth state changes and navigates to HomeScreen automatically.
                 reduce { copy(isLoading = false) }
             } else {
-                val msg = result.exceptionOrNull()?.message ?: "Login failed"
+                val msg = result.exceptionOrNull()?.message ?: getString(Res.string.login_error_failed)
                 reduce { copy(isLoading = false, error = msg) }
                 _effects.emit(LoginEffect.ShowError(msg))
             }

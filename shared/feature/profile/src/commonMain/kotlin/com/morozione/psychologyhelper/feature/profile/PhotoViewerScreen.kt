@@ -27,6 +27,10 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
+import com.morozione.psychologyhelper.feature.profile.resources.Res
+import com.morozione.psychologyhelper.feature.profile.resources.photo_viewer_close
+import com.morozione.psychologyhelper.feature.profile.resources.photo_viewer_description
+import org.jetbrains.compose.resources.stringResource
 
 private const val MIN_SCALE = 1f
 private const val MAX_SCALE = 6f
@@ -62,7 +66,7 @@ class PhotoViewerScreen(private val photoUrl: String) : Screen {
         ) {
             AsyncImage(
                 model = photoUrl,
-                contentDescription = "Profile photo, full screen",
+                contentDescription = stringResource(Res.string.photo_viewer_description),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -79,7 +83,7 @@ class PhotoViewerScreen(private val photoUrl: String) : Screen {
                     .align(Alignment.TopStart)
                     .padding(16.dp)
             ) {
-                Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White)
+                Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.photo_viewer_close), tint = Color.White)
             }
         }
     }

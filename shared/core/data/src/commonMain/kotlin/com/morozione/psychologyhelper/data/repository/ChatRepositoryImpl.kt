@@ -7,6 +7,7 @@ import com.morozione.psychologyhelper.domain.entity.ChatMessage
 import com.morozione.psychologyhelper.domain.entity.ChatSession
 import com.morozione.psychologyhelper.domain.repository.ChatRepository
 import com.morozione.psychologyhelper.domain.repository.MoodRepository
+import com.morozione.psychologyhelper.domain.util.AppLanguage
 import dev.gitlive.firebase.firestore.Direction
 import dev.gitlive.firebase.firestore.DocumentReference
 import dev.gitlive.firebase.firestore.FirebaseFirestore
@@ -130,6 +131,7 @@ class ChatRepositoryImpl(
             Be empathetic and reference their recent emotional state when relevant.
             Keep replies focused and practical; suggest one small next step when it fits.
             Always recommend professional help for serious concerns.
+            Reply in the language the user writes in; the app is set to ${AppLanguage.current().englishName}.
         """.trimIndent()
 
         val aiText = geminiService.sendMessage(history + userChatMessage, systemPrompt).getOrThrow()

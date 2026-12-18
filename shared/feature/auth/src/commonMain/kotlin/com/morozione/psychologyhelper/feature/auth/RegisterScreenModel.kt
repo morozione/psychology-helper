@@ -3,6 +3,10 @@ package com.morozione.psychologyhelper.feature.auth
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.morozione.psychologyhelper.domain.usecase.auth.RegisterUseCase
+import com.morozione.psychologyhelper.feature.auth.resources.Res
+import com.morozione.psychologyhelper.feature.auth.resources.register_error_failed
+import com.morozione.psychologyhelper.feature.auth.resources.register_error_fields_required
+import com.morozione.psychologyhelper.feature.auth.resources.register_error_password_short
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 data class RegisterState(
     val displayName: String = "",
@@ -57,15 +62,19 @@ class RegisterScreenModel(
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (name.isBlank() || email.isBlank() || password.isBlank()) {
-            val msg = "All fields are required"
-            reduce { copy(error = msg) }
-            screenModelScope.launch { _effects.emit(RegisterEffect.ShowError(msg)) }
+            screenModelScope.launch {
+                val msg = getString(Res.string.register_error_fields_required)
+                reduce { copy(error = msg) }
+                _effects.emit(RegisterEffect.ShowError(msg))
+            }
             return
         }
         if (password.length < 6) {
-            val msg = "Password must be at least 6 characters"
-            reduce { copy(error = msg) }
-            screenModelScope.launch { _effects.emit(RegisterEffect.ShowError(msg)) }
+            screenModelScope.launch {
+                val msg = getString(Res.string.register_error_password_short)
+                reduce { copy(error = msg) }
+                _effects.emit(RegisterEffect.ShowError(msg))
+            }
             return
         }
         screenModelScope.launch {
@@ -75,7 +84,7 @@ class RegisterScreenModel(
                 // App.kt observes auth state and switches to HomeScreen automatically on register success.
                 reduce { copy(isLoading = false) }
             } else {
-                val msg = result.exceptionOrNull()?.message ?: "Registration failed"
+                val msg = result.exceptionOrNull()?.message ?: getString(Res.string.register_error_failed)
                 reduce { copy(isLoading = false, error = msg) }
                 _effects.emit(RegisterEffect.ShowError(msg))
             }

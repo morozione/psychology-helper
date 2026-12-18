@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_try_again">Try Again</string>
+    <string name="checkin_title">How are you feeling?</string>
+    <string name="insight_loading">Analyzing your week…</string>
+    <string name="insight_title">✨ Weekly Insight</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d day streak</item>
+        <item quantity="other">%1$d day streak</item>
+    </plurals>
+    <string name="exercise_duration_minutes">%1$dm</string>
+    <string name="breathing_inhale">Inhale</string>
+    <string name="breathing_hold">Hold</string>
+    <string name="breathing_exhale">Exhale</string>
+    <string name="mood_great">Great</string>
+    <string name="mood_good">Good</string>
+    <string name="mood_okay">Okay</string>
+    <string name="mood_bad">Bad</string>
+    <string name="mood_terrible">Terrible</string>
+</resources>

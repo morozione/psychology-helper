@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_photo_description">Фото профілю</string>
+    <string name="profile_change_photo">Змінити фото</string>
+    <string name="profile_default_name">Користувач</string>
+    <string name="profile_my_stats">Моя статистика</string>
+    <string name="profile_stat_mood_entries">Записи настрою</string>
+    <string name="profile_stat_journal_entries">Записи щоденника</string>
+    <string name="profile_sign_out">Вийти</string>
+    <string name="profile_back">Назад</string>
+    <string name="profile_error_photo_update">Не вдалося оновити фото</string>
+    <string name="photo_preview_title">Перегляд фото</string>
+    <string name="photo_preview_selected_photo">Вибране фото</string>
+    <string name="photo_preview_hint">Зведіть пальці, щоб змінити масштаб, і перетягніть, щоб змістити</string>
+    <string name="photo_preview_use_photo">Використати фото</string>
+    <string name="photo_preview_choose_another">Вибрати інше фото</string>
+    <string name="photo_viewer_description">Фото профілю на весь екран</string>
+    <string name="photo_viewer_close">Закрити</string>
+</resources>

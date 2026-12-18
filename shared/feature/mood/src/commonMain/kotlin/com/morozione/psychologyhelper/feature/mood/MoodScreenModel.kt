@@ -6,6 +6,9 @@ import com.morozione.psychologyhelper.domain.entity.Mood
 import com.morozione.psychologyhelper.domain.entity.MoodEntry
 import com.morozione.psychologyhelper.domain.usecase.mood.AddMoodEntryUseCase
 import com.morozione.psychologyhelper.domain.usecase.mood.GetMoodEntriesUseCase
+import com.morozione.psychologyhelper.feature.mood.resources.Res
+import com.morozione.psychologyhelper.feature.mood.resources.mood_error_save_failed
+import com.morozione.psychologyhelper.feature.mood.resources.mood_error_select
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -76,8 +80,10 @@ class MoodScreenModel(
 
     private fun saveMoodEntry() {
         val mood = _state.value.selectedMood ?: run {
-            val msg = "Please select a mood"
-            reduce { copy(error = msg) }
+            screenModelScope.launch {
+                val msg = getString(Res.string.mood_error_select)
+                reduce { copy(error = msg) }
+            }
             return
         }
         if (currentUserId.isBlank()) return
@@ -96,7 +102,7 @@ class MoodScreenModel(
                 reduce { copy(isSaving = false, saveSuccess = true, selectedMood = null, note = "") }
                 _effects.emit(MoodEffect.SavedSuccessfully)
             } else {
-                val msg = result.exceptionOrNull()?.message ?: "Failed to save mood"
+                val msg = result.exceptionOrNull()?.message ?: getString(Res.string.mood_error_save_failed)
                 reduce { copy(isSaving = false, error = msg) }
                 _effects.emit(MoodEffect.ShowError(msg))
             }

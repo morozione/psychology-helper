@@ -1,5 +1,9 @@
 package com.morozione.psychologyhelper.feature.chat
 
+import com.morozione.psychologyhelper.feature.chat.resources.Res
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_error_load
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_error_update
+import org.jetbrains.compose.resources.getString
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.morozione.psychologyhelper.domain.entity.Checkpoint
@@ -63,7 +67,10 @@ class CheckpointsScreenModel(
             getCurrentUserUseCase().filterNotNull().collectLatest { user ->
                 reduce { copy(userId = user.id) }
                 checkpointRepository.observeCheckpoints(user.id)
-                    .catch { e -> reduce { copy(isLoading = false, error = e.message ?: "Failed to load checkpoints") } }
+                    .catch { e ->
+                        val message = e.message ?: getString(Res.string.checkpoints_error_load)
+                        reduce { copy(isLoading = false, error = message) }
+                    }
                     .collectLatest { checkpoints ->
                         val (open, resolved) = checkpoints.partition { it.status == CheckpointStatus.OPEN }
                         reduce {
@@ -86,7 +93,7 @@ class CheckpointsScreenModel(
         if (userId.isBlank()) return
         screenModelScope.launch {
             checkpointRepository.updateStatus(userId, checkpointId, status).onFailure { e ->
-                _effects.emit(CheckpointsEffect.ShowError(e.message ?: "Failed to update checkpoint"))
+                _effects.emit(CheckpointsEffect.ShowError(e.message ?: getString(Res.string.checkpoints_error_update)))
             }
         }
     }

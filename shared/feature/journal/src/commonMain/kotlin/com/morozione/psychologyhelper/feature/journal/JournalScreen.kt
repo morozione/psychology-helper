@@ -42,6 +42,16 @@ import com.morozione.psychologyhelper.ui.theme.SecondaryTeal
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import com.morozione.psychologyhelper.feature.journal.resources.Res
+import com.morozione.psychologyhelper.feature.journal.resources.journal_date_format
+import com.morozione.psychologyhelper.feature.journal.resources.journal_delete_entry_description
+import com.morozione.psychologyhelper.feature.journal.resources.journal_empty_description
+import com.morozione.psychologyhelper.feature.journal.resources.journal_empty_message
+import com.morozione.psychologyhelper.feature.journal.resources.journal_month_names
+import com.morozione.psychologyhelper.feature.journal.resources.journal_new_entry_description
+import com.morozione.psychologyhelper.feature.journal.resources.journal_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.stringArrayResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +73,7 @@ fun Screen.JournalScreenContent(userId: String, navigator: Navigator) {
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
-                    contentDescription = "New journal entry",
+                    contentDescription = stringResource(Res.string.journal_new_entry_description),
                     tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
@@ -84,8 +94,8 @@ fun Screen.JournalScreenContent(userId: String, navigator: Navigator) {
                 state.entries.isEmpty() -> {
                     EmptyState(
                         icon = "📔",
-                        message = "No journal entries yet",
-                        description = "Tap the + button to write your first entry"
+                        message = stringResource(Res.string.journal_empty_message),
+                        description = stringResource(Res.string.journal_empty_description)
                     )
                 }
                 else -> {
@@ -97,7 +107,7 @@ fun Screen.JournalScreenContent(userId: String, navigator: Navigator) {
                         item {
                             Spacer(Modifier.height(Dimens.spaceLg))
                             Text(
-                                text = "My Journal",
+                                text = stringResource(Res.string.journal_title),
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
@@ -180,7 +190,7 @@ private fun JournalEntryItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = "Delete entry",
+                    contentDescription = stringResource(Res.string.journal_delete_entry_description),
                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                 )
             }
@@ -188,8 +198,10 @@ private fun JournalEntryItem(
     }
 }
 
+@Composable
 private fun formatDate(timestamp: Long): String {
     val dt = Instant.fromEpochMilliseconds(timestamp)
         .toLocalDateTime(TimeZone.currentSystemDefault())
-    return "${dt.dayOfMonth} ${dt.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${dt.year}"
+    val monthName = stringArrayResource(Res.array.journal_month_names)[dt.month.ordinal]
+    return stringResource(Res.string.journal_date_format, dt.dayOfMonth, monthName, dt.year)
 }

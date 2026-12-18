@@ -1,5 +1,9 @@
 package com.morozione.psychologyhelper.ui.component
 
+import com.morozione.psychologyhelper.ui.resources.insight_title
+import com.morozione.psychologyhelper.ui.resources.insight_loading
+import com.morozione.psychologyhelper.ui.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +47,7 @@ fun InsightCard(insight: String, isLoading: Boolean, modifier: Modifier = Modifi
                 )
                 Spacer(Modifier.width(Dimens.spaceMd))
                 Text(
-                    "Analyzing your week...",
+                    stringResource(Res.string.insight_loading),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White
                 )
@@ -51,7 +55,7 @@ fun InsightCard(insight: String, isLoading: Boolean, modifier: Modifier = Modifi
         } else {
             Column {
                 Text(
-                    "✨ Weekly Insight",
+                    stringResource(Res.string.insight_title),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White.copy(alpha = 0.8f)
                 )

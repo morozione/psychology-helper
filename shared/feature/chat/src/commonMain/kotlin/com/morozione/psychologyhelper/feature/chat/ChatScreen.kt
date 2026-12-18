@@ -1,5 +1,18 @@
 package com.morozione.psychologyhelper.feature.chat
 
+import com.morozione.psychologyhelper.feature.chat.resources.Res
+import com.morozione.psychologyhelper.feature.chat.resources.chat_checkpoints_cd
+import com.morozione.psychologyhelper.feature.chat.resources.chat_discard_cd
+import com.morozione.psychologyhelper.feature.chat.resources.chat_finish_cd
+import com.morozione.psychologyhelper.feature.chat.resources.chat_greeting
+import com.morozione.psychologyhelper.feature.chat.resources.chat_greeting_focus
+import com.morozione.psychologyhelper.feature.chat.resources.chat_input_placeholder
+import com.morozione.psychologyhelper.feature.chat.resources.chat_reviewing
+import com.morozione.psychologyhelper.feature.chat.resources.chat_send_cd
+import com.morozione.psychologyhelper.feature.chat.resources.chat_subtitle
+import com.morozione.psychologyhelper.feature.chat.resources.chat_title
+import com.morozione.psychologyhelper.feature.chat.resources.chat_typing
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -128,11 +141,11 @@ fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
                         Spacer(Modifier.width(Dimens.spaceSm))
                         Column {
                             Text(
-                                text = "Psychology Assistant",
+                                text = stringResource(Res.string.chat_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = "Here to listen",
+                                text = stringResource(Res.string.chat_subtitle),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
@@ -143,7 +156,7 @@ fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
                     IconButton(onClick = { navigator.push(CheckpointsScreen()) }) {
                         Icon(
                             imageVector = Icons.Filled.Flag,
-                            contentDescription = "Checkpoints",
+                            contentDescription = stringResource(Res.string.chat_checkpoints_cd),
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                     }
@@ -151,7 +164,7 @@ fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
                         IconButton(onClick = { screenModel.onIntent(ChatIntent.DiscardSession) }) {
                             Icon(
                                 imageVector = Icons.Filled.Delete,
-                                contentDescription = "Discard conversation",
+                                contentDescription = stringResource(Res.string.chat_discard_cd),
                                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
                         }
@@ -162,7 +175,7 @@ fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Done,
-                            contentDescription = "Finish conversation",
+                            contentDescription = stringResource(Res.string.chat_finish_cd),
                             tint = if (state.canFinish) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -196,7 +209,7 @@ fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
             ) {
                 LoadingContent(modifier = Modifier.height(Dimens.space5xl))
                 Text(
-                    text = "Reviewing your conversation…",
+                    text = stringResource(Res.string.chat_reviewing),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -267,9 +280,9 @@ private fun GreetingBubble(focusTitle: String?) {
             ) {
                 Text(
                     text = if (focusTitle != null) {
-                        "Let's work on \"$focusTitle\". How is it going with that?"
+                        stringResource(Res.string.chat_greeting_focus, focusTitle)
                     } else {
-                        "Hi! I'm your psychology assistant. How are you feeling today?"
+                        stringResource(Res.string.chat_greeting)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
@@ -395,7 +408,7 @@ private fun TypingIndicator() {
                 .padding(horizontal = Dimens.spaceMd, vertical = Dimens.spaceSm)
         ) {
             Text(
-                text = "Typing...",
+                text = stringResource(Res.string.chat_typing),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
             )
@@ -424,7 +437,7 @@ private fun ChatInputBar(
             modifier = Modifier.weight(1f),
             placeholder = {
                 Text(
-                    "Type a message...",
+                    stringResource(Res.string.chat_input_placeholder),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 )
@@ -448,7 +461,7 @@ private fun ChatInputBar(
         ) {
             Icon(
                 imageVector = Icons.Filled.Send,
-                contentDescription = "Send message",
+                contentDescription = stringResource(Res.string.chat_send_cd),
                 tint = Color.White,
                 modifier = Modifier.size(Dimens.iconMd)
             )

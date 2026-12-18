@@ -1,5 +1,13 @@
 package com.morozione.psychologyhelper.feature.chat
 
+import com.morozione.psychologyhelper.feature.chat.resources.Res
+import com.morozione.psychologyhelper.feature.chat.resources.chat_error_delete
+import com.morozione.psychologyhelper.feature.chat.resources.chat_error_load_messages
+import com.morozione.psychologyhelper.feature.chat.resources.chat_error_open
+import com.morozione.psychologyhelper.feature.chat.resources.chat_error_send
+import com.morozione.psychologyhelper.feature.chat.resources.chat_error_start
+import com.morozione.psychologyhelper.feature.chat.resources.chat_saved_analyse_later
+import org.jetbrains.compose.resources.getString
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.morozione.psychologyhelper.domain.entity.ChatMessage
@@ -111,7 +119,8 @@ class ChatScreenModel(
                     attachSession(active)
                 },
                 onFailure = { e ->
-                    reduce { copy(isLoading = false, error = e.message ?: "Failed to open the chat") }
+                    val message = e.message ?: getString(Res.string.chat_error_open)
+                    reduce { copy(isLoading = false, error = message) }
                 }
             )
         }
@@ -123,7 +132,10 @@ class ChatScreenModel(
         if (session == null) return
         messagesJob = screenModelScope.launch {
             chatRepository.observeSessionMessages(_state.value.userId, session.id)
-                .catch { e -> reduce { copy(error = e.message ?: "Failed to load messages") } }
+                .catch { e ->
+                    val message = e.message ?: getString(Res.string.chat_error_load_messages)
+                    reduce { copy(error = message) }
+                }
                 .collectLatest { messages -> reduce { copy(messages = messages) } }
         }
     }
@@ -141,7 +153,7 @@ class ChatScreenModel(
                 chatRepository.startSession(userId, focus?.checkpointId, focus?.title)
                     .onSuccess { attachSession(it) }
                     .getOrElse { e ->
-                        failSend(e.message ?: "Failed to start a conversation", text)
+                        failSend(e.message ?: getString(Res.string.chat_error_start), text)
                         return@launch
                     }
             }
@@ -159,7 +171,7 @@ class ChatScreenModel(
                     reduce { copy(isSending = false, session = session.copy(lastActivityAt = now)) }
                     _effects.emit(ChatEffect.ScrollToBottom)
                 },
-                onFailure = { e -> failSend(e.message ?: "Failed to send message", null) }
+                onFailure = { e -> failSend(e.message ?: getString(Res.string.chat_error_send), null) }
             )
         }
     }
@@ -183,7 +195,7 @@ class ChatScreenModel(
                 onSuccess = { outcome -> reduce { copy(outcome = outcome) } },
                 onFailure = {
                     _effects.emit(
-                        ChatEffect.ShowMessage("Conversation saved. We'll analyse it the next time you open the chat.")
+                        ChatEffect.ShowMessage(getString(Res.string.chat_saved_analyse_later))
                     )
                 }
             )
@@ -199,7 +211,7 @@ class ChatScreenModel(
                     attachSession(null)
                     reduce { copy(focus = null) }
                 }
-                .onFailure { e -> _effects.emit(ChatEffect.ShowMessage(e.message ?: "Failed to delete the conversation")) }
+                .onFailure { e -> _effects.emit(ChatEffect.ShowMessage(e.message ?: getString(Res.string.chat_error_delete))) }
         }
     }
 

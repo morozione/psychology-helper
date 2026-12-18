@@ -23,6 +23,7 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
+            api(libs.compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
         }
@@ -33,6 +34,12 @@ kotlin {
             implementation(libs.googleid)
         }
     }
+}
+
+// Public so feature modules can reuse shared strings such as mood labels.
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.morozione.psychologyhelper.ui.resources"
 }
 
 android {

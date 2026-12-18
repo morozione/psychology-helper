@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mood_screen_title">Track Your Mood</string>
+    <string name="mood_screen_subtitle">How are you feeling right now?</string>
+    <string name="mood_select_title">Select Your Mood</string>
+    <string name="mood_note_label">Add a note (optional)</string>
+    <string name="mood_note_placeholder">How\'s your day going?</string>
+    <string name="mood_save">Save Mood</string>
+    <string name="mood_saved">Saved!</string>
+    <string name="mood_past_entries">Past Entries</string>
+    <string name="mood_empty_title">No mood entries yet</string>
+    <string name="mood_empty_description">Log your first mood entry above</string>
+    <string name="mood_error_select">Please select a mood</string>
+    <string name="mood_error_save_failed">Failed to save mood</string>
+</resources>

@@ -43,6 +43,19 @@ import com.morozione.psychologyhelper.ui.theme.MoodGood
 import com.morozione.psychologyhelper.ui.theme.MoodGreat
 import com.morozione.psychologyhelper.ui.theme.MoodOkay
 import com.morozione.psychologyhelper.ui.theme.MoodTerrible
+import com.morozione.psychologyhelper.feature.mood.resources.Res
+import com.morozione.psychologyhelper.feature.mood.resources.mood_screen_title
+import com.morozione.psychologyhelper.feature.mood.resources.mood_screen_subtitle
+import com.morozione.psychologyhelper.feature.mood.resources.mood_select_title
+import com.morozione.psychologyhelper.feature.mood.resources.mood_note_label
+import com.morozione.psychologyhelper.feature.mood.resources.mood_note_placeholder
+import com.morozione.psychologyhelper.feature.mood.resources.mood_save
+import com.morozione.psychologyhelper.feature.mood.resources.mood_saved
+import com.morozione.psychologyhelper.feature.mood.resources.mood_past_entries
+import com.morozione.psychologyhelper.feature.mood.resources.mood_empty_title
+import com.morozione.psychologyhelper.feature.mood.resources.mood_empty_description
+import com.morozione.psychologyhelper.ui.util.localizedLabel
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -83,12 +96,12 @@ fun Screen.MoodScreenContent(userId: String) {
         item {
             Spacer(Modifier.height(Dimens.spaceXxl))
             Text(
-                text = "Track Your Mood",
+                text = stringResource(Res.string.mood_screen_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "How are you feeling right now?",
+                text = stringResource(Res.string.mood_screen_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
             )
@@ -96,7 +109,7 @@ fun Screen.MoodScreenContent(userId: String) {
         }
 
         item {
-            SectionTitle("Select Your Mood")
+            SectionTitle(stringResource(Res.string.mood_select_title))
             Spacer(Modifier.height(Dimens.spaceSm))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -118,8 +131,8 @@ fun Screen.MoodScreenContent(userId: String) {
             PsychologyTextField(
                 value = state.note,
                 onValueChange = { screenModel.onIntent(MoodIntent.UpdateNote(it)) },
-                label = "Add a note (optional)",
-                placeholder = "How's your day going?",
+                label = stringResource(Res.string.mood_note_label),
+                placeholder = stringResource(Res.string.mood_note_placeholder),
                 singleLine = false,
                 minLines = 3,
                 maxLines = 5
@@ -140,7 +153,7 @@ fun Screen.MoodScreenContent(userId: String) {
 
         item {
             PsychologyButton(
-                text = if (state.saveSuccess) "Saved!" else "Save Mood",
+                text = if (state.saveSuccess) stringResource(Res.string.mood_saved) else stringResource(Res.string.mood_save),
                 onClick = { screenModel.onIntent(MoodIntent.Save) },
                 isLoading = state.isSaving,
                 enabled = !state.saveSuccess
@@ -148,15 +161,15 @@ fun Screen.MoodScreenContent(userId: String) {
             Spacer(Modifier.height(Dimens.spaceXxl))
             HorizontalDivider()
             Spacer(Modifier.height(Dimens.spaceSm))
-            SectionTitle("Past Entries")
+            SectionTitle(stringResource(Res.string.mood_past_entries))
         }
 
         if (state.entries.isEmpty()) {
             item {
                 EmptyState(
                     icon = "📊",
-                    message = "No mood entries yet",
-                    description = "Log your first mood entry above"
+                    message = stringResource(Res.string.mood_empty_title),
+                    description = stringResource(Res.string.mood_empty_description)
                 )
             }
         } else {
@@ -198,7 +211,7 @@ private fun MoodCard(
         Text(text = mood.emoji, style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(Dimens.spaceXxs))
         Text(
-            text = mood.label,
+            text = mood.localizedLabel(),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
             color = if (isSelected) moodColor(mood) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
@@ -218,7 +231,7 @@ private fun MoodHistoryItem(entry: MoodEntry) {
         Spacer(Modifier.width(Dimens.spaceMd))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = entry.mood.label,
+                text = entry.mood.localizedLabel(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

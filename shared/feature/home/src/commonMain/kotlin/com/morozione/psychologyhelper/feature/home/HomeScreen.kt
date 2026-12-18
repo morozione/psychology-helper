@@ -37,6 +37,24 @@ import com.morozione.psychologyhelper.domain.entity.PlanAction
 import com.morozione.psychologyhelper.feature.chat.ChatScreen
 import com.morozione.psychologyhelper.feature.chat.CheckpointsScreen
 import com.morozione.psychologyhelper.feature.chat.openChatFor
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.home_action_chat
+import com.morozione.psychologyhelper.feature.home.resources.home_action_checkpoints
+import com.morozione.psychologyhelper.feature.home.resources.home_action_journal
+import com.morozione.psychologyhelper.feature.home.resources.home_empty_moods_description
+import com.morozione.psychologyhelper.feature.home.resources.home_empty_moods_title
+import com.morozione.psychologyhelper.feature.home.resources.home_greeting_afternoon
+import com.morozione.psychologyhelper.feature.home.resources.home_greeting_evening
+import com.morozione.psychologyhelper.feature.home.resources.home_greeting_morning
+import com.morozione.psychologyhelper.feature.home.resources.home_greeting_with_name
+import com.morozione.psychologyhelper.feature.home.resources.home_quick_actions
+import com.morozione.psychologyhelper.feature.home.resources.home_recent_moods
+import com.morozione.psychologyhelper.feature.home.resources.home_todays_mood
+import com.morozione.psychologyhelper.feature.home.resources.tab_home
+import com.morozione.psychologyhelper.feature.home.resources.tab_insights
+import com.morozione.psychologyhelper.feature.home.resources.tab_journal
+import com.morozione.psychologyhelper.feature.home.resources.tab_profile
+import com.morozione.psychologyhelper.feature.home.resources.tab_tools
 import com.morozione.psychologyhelper.feature.journal.JournalScreenContent
 import com.morozione.psychologyhelper.feature.profile.ProfileScreenContent
 import com.morozione.psychologyhelper.ui.component.DailyCheckInCard
@@ -48,17 +66,20 @@ import com.morozione.psychologyhelper.ui.component.StreakWidget
 import com.morozione.psychologyhelper.ui.theme.Dimens
 import com.morozione.psychologyhelper.ui.theme.GradientEnd
 import com.morozione.psychologyhelper.ui.theme.GradientStart
+import com.morozione.psychologyhelper.ui.util.localizedLabel
+import kotlin.time.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
-enum class BottomTab(val label: String, val emoji: String) {
-    HOME("Home", "🏠"),
-    INSIGHTS("Insights", "📊"),
-    TOOLS("Tools", "🫁"),
-    JOURNAL("Journal", "📔"),
-    PROFILE("Profile", "👤")
+enum class BottomTab(val labelRes: StringResource, val emoji: String) {
+    HOME(Res.string.tab_home, "🏠"),
+    INSIGHTS(Res.string.tab_insights, "📊"),
+    TOOLS(Res.string.tab_tools, "🫁"),
+    JOURNAL(Res.string.tab_journal, "📔"),
+    PROFILE(Res.string.tab_profile, "👤")
 }
 
 class HomeScreen : Screen {
@@ -86,7 +107,7 @@ class HomeScreen : Screen {
                             selected = selectedTab == tab,
                             onClick = { screenModel.onIntent(HomeIntent.SelectTab(tab)) },
                             icon = { Text(text = tab.emoji, style = MaterialTheme.typography.titleLarge) },
-                            label = { Text(tab.label) }
+                            label = { Text(stringResource(tab.labelRes)) }
                         )
                     }
                 }
@@ -169,7 +190,7 @@ private fun HomeDashboardContent(
                 onToggle = { item, done -> screenModel.onIntent(HomeIntent.TogglePlanItem(item.id, done)) },
                 onAction = { item ->
                     when (item.action) {
-                        PlanAction.BREATHING -> navigator.push(BreathingExerciseScreen("4-7-8 Breathing"))
+                        PlanAction.BREATHING -> navigator.push(BreathingExerciseScreen(BreathingExercise.FOUR_SEVEN_EIGHT))
                         PlanAction.JOURNAL -> onTabChange(BottomTab.JOURNAL)
                         PlanAction.CHAT -> {
                             val checkpointId = item.checkpointId
@@ -209,12 +230,12 @@ private fun HomeDashboardContent(
                             Spacer(Modifier.width(Dimens.spaceMd))
                             Column {
                                 Text(
-                                    "Today's mood",
+                                    stringResource(Res.string.home_todays_mood),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                                 Text(
-                                    todayEntry.mood.label,
+                                    todayEntry.mood.localizedLabel(),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -226,7 +247,7 @@ private fun HomeDashboardContent(
         }
 
         item {
-            SectionTitle("Quick Actions")
+            SectionTitle(stringResource(Res.string.home_quick_actions))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
@@ -247,7 +268,7 @@ private fun HomeDashboardContent(
                         Text("💬", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(Dimens.spaceXs))
                         Text(
-                            "Chat",
+                            stringResource(Res.string.home_action_chat),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -269,7 +290,7 @@ private fun HomeDashboardContent(
                         Text("📔", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(Dimens.spaceXs))
                         Text(
-                            "Journal",
+                            stringResource(Res.string.home_action_journal),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -291,7 +312,7 @@ private fun HomeDashboardContent(
                         Text("🏁", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(Dimens.spaceXs))
                         Text(
-                            "Checkpoints",
+                            stringResource(Res.string.home_action_checkpoints),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -301,14 +322,14 @@ private fun HomeDashboardContent(
             Spacer(Modifier.height(Dimens.spaceXl))
         }
 
-        item { SectionTitle("Recent Mood Entries") }
+        item { SectionTitle(stringResource(Res.string.home_recent_moods)) }
 
         if (state.recentMoodEntries.isEmpty()) {
             item {
                 EmptyState(
                     icon = "😐",
-                    message = "No mood entries yet",
-                    description = "Start tracking your mood to see patterns"
+                    message = stringResource(Res.string.home_empty_moods_title),
+                    description = stringResource(Res.string.home_empty_moods_description)
                 )
             }
         } else {
@@ -333,7 +354,7 @@ private fun MoodEntryItem(entry: MoodEntry) {
             Spacer(Modifier.width(Dimens.spaceMd))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = entry.mood.label,
+                    text = entry.mood.localizedLabel(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -356,15 +377,18 @@ private fun MoodEntryItem(entry: MoodEntry) {
     }
 }
 
+@Composable
 private fun buildGreeting(name: String): String {
     val hour = Clock.System.now()
         .toLocalDateTime(TimeZone.currentSystemDefault()).hour
-    val timeOfDay = when {
-        hour < 12 -> "Good morning"
-        hour < 17 -> "Good afternoon"
-        else -> "Good evening"
-    }
-    return if (name.isNotBlank()) "$timeOfDay, $name" else timeOfDay
+    val timeOfDay = stringResource(
+        when {
+            hour < 12 -> Res.string.home_greeting_morning
+            hour < 17 -> Res.string.home_greeting_afternoon
+            else -> Res.string.home_greeting_evening
+        }
+    )
+    return if (name.isNotBlank()) stringResource(Res.string.home_greeting_with_name, timeOfDay, name) else timeOfDay
 }
 
 private fun formatTimestamp(timestamp: Long): String {

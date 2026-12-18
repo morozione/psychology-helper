@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import kotlin.time.Clock
+import com.morozione.psychologyhelper.feature.journal.resources.Res
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_error_content_empty
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_error_save
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_error_title_empty
+import org.jetbrains.compose.resources.getString
 
 data class JournalEntryState(
     val title: String = "",
@@ -73,17 +78,17 @@ class JournalEntryScreenModel(
     private fun save() {
         val title = _state.value.title.trim()
         val content = _state.value.content.trim()
-        if (title.isBlank()) {
-            val msg = "Title cannot be empty"
-            reduce { copy(error = msg) }
-            return
-        }
-        if (content.isBlank()) {
-            val msg = "Content cannot be empty"
-            reduce { copy(error = msg) }
-            return
-        }
         screenModelScope.launch {
+            if (title.isBlank()) {
+                val msg = getString(Res.string.journal_entry_error_title_empty)
+                reduce { copy(error = msg) }
+                return@launch
+            }
+            if (content.isBlank()) {
+                val msg = getString(Res.string.journal_entry_error_content_empty)
+                reduce { copy(error = msg) }
+                return@launch
+            }
             reduce { copy(isSaving = true, error = null) }
             val existing = existingEntry
             val result = if (existing != null) {
@@ -103,7 +108,7 @@ class JournalEntryScreenModel(
                 reduce { copy(isSaving = false, saveSuccess = true) }
                 _effects.emit(JournalEntryEffect.SavedSuccessfully)
             } else {
-                val msg = result.exceptionOrNull()?.message ?: "Failed to save entry"
+                val msg = result.exceptionOrNull()?.message ?: getString(Res.string.journal_entry_error_save)
                 reduce { copy(isSaving = false, error = msg) }
                 _effects.emit(JournalEntryEffect.ShowError(msg))
             }

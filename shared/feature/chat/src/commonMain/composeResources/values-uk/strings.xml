@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Chat screen -->
+    <string name="chat_title">Психологічний помічник</string>
+    <string name="chat_subtitle">Завжди вислухає</string>
+    <string name="chat_checkpoints_cd">Контрольні точки</string>
+    <string name="chat_discard_cd">Видалити розмову</string>
+    <string name="chat_finish_cd">Завершити розмову</string>
+    <string name="chat_reviewing">Переглядаємо вашу розмову…</string>
+    <string name="chat_greeting">Вітаю! Я ваш психологічний помічник. Як ви почуваєтеся сьогодні?</string>
+    <string name="chat_greeting_focus">Попрацюймо над темою «%1$s». Як у вас із цим?</string>
+    <string name="chat_typing">Друкує…</string>
+    <string name="chat_input_placeholder">Напишіть повідомлення…</string>
+    <string name="chat_send_cd">Надіслати повідомлення</string>
+    <string name="chat_error_open">Не вдалося відкрити чат</string>
+    <string name="chat_error_load_messages">Не вдалося завантажити повідомлення</string>
+    <string name="chat_error_start">Не вдалося почати розмову</string>
+    <string name="chat_error_send">Не вдалося надіслати повідомлення</string>
+    <string name="chat_error_delete">Не вдалося видалити розмову</string>
+    <string name="chat_saved_analyse_later">Розмову збережено. Ми проаналізуємо її, коли ви наступного разу відкриєте чат.</string>
+
+    <!-- Checkpoints screen -->
+    <string name="checkpoints_title">Контрольні точки</string>
+    <string name="checkpoints_back_cd">Назад</string>
+    <string name="checkpoints_empty_title">Контрольних точок поки немає</string>
+    <string name="checkpoints_empty_description">Завершіть розмову в чаті, і її ключові моменти з’являться тут.</string>
+    <plurals name="checkpoints_open_section">
+        <item quantity="one">Відкриті (%1$d)</item>
+        <item quantity="few">Відкриті (%1$d)</item>
+        <item quantity="many">Відкриті (%1$d)</item>
+        <item quantity="other">Відкриті (%1$d)</item>
+    </plurals>
+    <string name="checkpoints_nothing_open">Нічого не залишилося — чудова робота.</string>
+    <string name="checkpoints_completed_section">Завершені</string>
+    <string name="checkpoints_dismiss">Відхилити</string>
+    <string name="checkpoints_done">Готово</string>
+    <string name="checkpoints_discuss">Обговорити</string>
+    <string name="checkpoints_reopen">Повернути</string>
+    <string name="checkpoints_type_topic">Тема, до якої варто повернутися</string>
+    <string name="checkpoints_type_action">Що спробувати</string>
+    <string name="checkpoints_type_insight">Інсайт</string>
+    <string name="checkpoints_error_load">Не вдалося завантажити контрольні точки</string>
+    <string name="checkpoints_error_update">Не вдалося оновити контрольну точку</string>
+
+    <!-- Session outcome -->
+    <string name="outcome_summary_title">Підсумок розмови</string>
+    <string name="outcome_summary_fallback">Вашу розмову збережено.</string>
+    <string name="outcome_new_checkpoints">Нові контрольні точки</string>
+    <string name="outcome_start_new">Почати нову розмову</string>
+    <string name="outcome_open_checkpoints">Відкрити контрольні точки</string>
+    <string name="outcome_support_title">💛 Ви не мусите проходити через це наодинці</string>
+    <string name="outcome_support_body">Схоже, вам зараз дуже нелегко. Будь ласка, зверніться до людини, якій довіряєте, або до фахівця з психічного здоров’я. Якщо вам загрожує небезпека, просто зараз зателефонуйте на номер екстреної допомоги.</string>
+</resources>

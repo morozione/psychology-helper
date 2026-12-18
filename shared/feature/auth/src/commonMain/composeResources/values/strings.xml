@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_tagline">Your mental wellness companion</string>
+    <string name="login_sign_in">Sign In</string>
+    <string name="login_or">or</string>
+    <string name="login_continue_with_google">Continue with Google</string>
+    <string name="login_no_account_register">Don\'t have an account? Register</string>
+    <string name="login_error_empty_fields">Email and password cannot be empty</string>
+    <string name="login_error_failed">Login failed</string>
+    <string name="login_error_google_failed">Google sign-in failed</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_email_placeholder">your@email.com</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
+    <string name="auth_back">Back</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_heading">Join Psychology Helper</string>
+    <string name="register_subtitle">Start your wellness journey today</string>
+    <string name="register_display_name_label">Display Name</string>
+    <string name="register_display_name_placeholder">Your name</string>
+    <string name="register_submit">Create Account</string>
+    <string name="register_have_account_sign_in">Already have an account? Sign In</string>
+    <string name="register_error_fields_required">All fields are required</string>
+    <string name="register_error_password_short">Password must be at least 6 characters</string>
+    <string name="register_error_failed">Registration failed</string>
+    <string name="onboarding_page1_title">Your mental wellness companion</string>
+    <string name="onboarding_page1_subtitle">Track your mood, journal your thoughts, and get AI-powered insights.</string>
+    <string name="onboarding_page2_title">Understand your patterns</string>
+    <string name="onboarding_page2_subtitle">See your emotional trends over time and discover what affects your wellbeing.</string>
+    <string name="onboarding_page3_title">Tools that actually help</string>
+    <string name="onboarding_page3_subtitle">Breathing exercises, grounding techniques, and a supportive AI chat.</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get Started</string>
+</resources>

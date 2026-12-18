@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_title">My Journal</string>
+    <string name="journal_new_entry_description">New journal entry</string>
+    <string name="journal_empty_message">No journal entries yet</string>
+    <string name="journal_empty_description">Tap the + button to write your first entry</string>
+    <string name="journal_delete_entry_description">Delete entry</string>
+    <string name="journal_error_load">Failed to load journal entries</string>
+    <string name="journal_date_format">%1$d %2$s %3$d</string>
+    <string name="journal_entry_new_title">New Entry</string>
+    <string name="journal_entry_edit_title">Edit Entry</string>
+    <string name="journal_entry_back">Back</string>
+    <string name="journal_entry_title_label">Title</string>
+    <string name="journal_entry_title_placeholder">Entry title…</string>
+    <string name="journal_entry_content_label">Content</string>
+    <string name="journal_entry_content_placeholder">Write your thoughts here…</string>
+    <string name="journal_entry_save">Save Entry</string>
+    <string name="journal_entry_update">Update Entry</string>
+    <string name="journal_entry_error_title_empty">Title cannot be empty</string>
+    <string name="journal_entry_error_content_empty">Content cannot be empty</string>
+    <string name="journal_entry_error_save">Failed to save entry</string>
+    <string-array name="journal_month_names">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+</resources>

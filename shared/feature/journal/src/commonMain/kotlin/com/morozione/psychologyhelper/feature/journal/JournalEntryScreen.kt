@@ -31,6 +31,17 @@ import com.morozione.psychologyhelper.domain.entity.JournalEntry
 import com.morozione.psychologyhelper.ui.component.PsychologyButton
 import com.morozione.psychologyhelper.ui.component.PsychologyTextField
 import com.morozione.psychologyhelper.ui.theme.Dimens
+import com.morozione.psychologyhelper.feature.journal.resources.Res
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_back
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_content_label
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_content_placeholder
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_edit_title
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_new_title
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_save
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_title_label
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_title_placeholder
+import com.morozione.psychologyhelper.feature.journal.resources.journal_entry_update
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 class JournalEntryScreen(
@@ -58,11 +69,11 @@ class JournalEntryScreen(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(text = if (existingEntry != null) "Edit Entry" else "New Entry")
+                        Text(text = if (existingEntry != null) stringResource(Res.string.journal_entry_edit_title) else stringResource(Res.string.journal_entry_new_title))
                     },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(Res.string.journal_entry_back))
                         }
                     }
                 )
@@ -79,15 +90,15 @@ class JournalEntryScreen(
                 PsychologyTextField(
                     value = state.title,
                     onValueChange = { screenModel.onIntent(JournalEntryIntent.UpdateTitle(it)) },
-                    label = "Title",
-                    placeholder = "Entry title..."
+                    label = stringResource(Res.string.journal_entry_title_label),
+                    placeholder = stringResource(Res.string.journal_entry_title_placeholder)
                 )
                 Spacer(Modifier.height(Dimens.spaceLg))
                 PsychologyTextField(
                     value = state.content,
                     onValueChange = { screenModel.onIntent(JournalEntryIntent.UpdateContent(it)) },
-                    label = "Content",
-                    placeholder = "Write your thoughts here...",
+                    label = stringResource(Res.string.journal_entry_content_label),
+                    placeholder = stringResource(Res.string.journal_entry_content_placeholder),
                     singleLine = false,
                     minLines = 10,
                     maxLines = 50,
@@ -103,7 +114,7 @@ class JournalEntryScreen(
                 }
                 Spacer(Modifier.height(Dimens.spaceLg))
                 PsychologyButton(
-                    text = if (existingEntry != null) "Update Entry" else "Save Entry",
+                    text = if (existingEntry != null) stringResource(Res.string.journal_entry_update) else stringResource(Res.string.journal_entry_save),
                     onClick = { screenModel.onIntent(JournalEntryIntent.Save) },
                     isLoading = state.isSaving
                 )

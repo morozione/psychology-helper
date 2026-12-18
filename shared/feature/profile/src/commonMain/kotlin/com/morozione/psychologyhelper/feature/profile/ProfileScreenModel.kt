@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.morozione.psychologyhelper.feature.profile.resources.Res
+import com.morozione.psychologyhelper.feature.profile.resources.profile_error_photo_update
+import org.jetbrains.compose.resources.getString
 
 data class ProfileState(
     val moodEntryCount: Int = 0,
@@ -105,7 +108,7 @@ class ProfileScreenModel(
                 reduce { copy(isUploadingPhoto = false, photoUrl = url) }
             }.onFailure { e ->
                 reduce { copy(isUploadingPhoto = false) }
-                _effects.emit(ProfileEffect.ShowError(e.message ?: "Failed to update photo"))
+                _effects.emit(ProfileEffect.ShowError(e.message ?: getString(Res.string.profile_error_photo_update)))
             }
         }
     }

@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.morozione.psychologyhelper.feature.journal.resources.Res
+import com.morozione.psychologyhelper.feature.journal.resources.journal_error_load
+import org.jetbrains.compose.resources.getString
 
 data class JournalState(
     val entries: List<JournalEntry> = emptyList(),
@@ -62,7 +65,8 @@ class JournalScreenModel(
         screenModelScope.launch {
             getJournalEntriesUseCase(userId)
                 .catch { e ->
-                    reduce { copy(isLoading = false, error = e.message ?: "Failed to load journal entries") }
+                    val msg = e.message ?: getString(Res.string.journal_error_load)
+                    reduce { copy(isLoading = false, error = msg) }
                 }
                 .collectLatest { entries ->
                     reduce { copy(entries = entries, isLoading = false, error = null) }

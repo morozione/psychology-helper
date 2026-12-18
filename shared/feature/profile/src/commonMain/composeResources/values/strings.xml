@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_photo_description">Profile photo</string>
+    <string name="profile_change_photo">Change photo</string>
+    <string name="profile_default_name">User</string>
+    <string name="profile_my_stats">My Stats</string>
+    <string name="profile_stat_mood_entries">Mood Entries</string>
+    <string name="profile_stat_journal_entries">Journal Entries</string>
+    <string name="profile_sign_out">Sign Out</string>
+    <string name="profile_back">Back</string>
+    <string name="profile_error_photo_update">Failed to update photo</string>
+    <string name="photo_preview_title">Preview Photo</string>
+    <string name="photo_preview_selected_photo">Selected photo</string>
+    <string name="photo_preview_hint">Pinch to zoom, drag to reposition</string>
+    <string name="photo_preview_use_photo">Use Photo</string>
+    <string name="photo_preview_choose_another">Choose a different photo</string>
+    <string name="photo_viewer_description">Profile photo, full screen</string>
+    <string name="photo_viewer_close">Close</string>
+</resources>
