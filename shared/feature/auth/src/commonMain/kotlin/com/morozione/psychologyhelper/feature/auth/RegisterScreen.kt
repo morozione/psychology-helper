@@ -93,7 +93,7 @@ class RegisterScreen : Screen {
                         .padding(horizontal = Dimens.spaceXxl, vertical = Dimens.spaceLg)
                 ) {
                     Text(
-                        text = "Join MindHelper",
+                        text = "Join Psychology Helper",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.primary
                     )

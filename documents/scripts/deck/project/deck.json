@@ -2,7 +2,7 @@
   "v": 4,
   "createdOnFiles": {"v": 1, "at": "2026-10-01T00:00:00Z"},
   "lists": "css",
-  "title": "MindHelper Thesis Defense",
+  "title": "Psychology Helper Thesis Defense",
   "order": ["cover", "actuality", "comparison", "goals", "techstack", "architecture", "novelty", "screens1", "screens2", "datamodel", "methodology", "results", "defect", "testmatrix", "conclusions", "thanks"],
   "cover": "cover",
   "sections": {

@@ -90,7 +90,7 @@ class LoginScreen : Screen {
                     Text(text = "🧠", style = MaterialTheme.typography.displayLarge)
                     Spacer(Modifier.height(Dimens.spaceSm))
                     Text(
-                        text = "MindHelper",
+                        text = "Psychology Helper",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary
                     )

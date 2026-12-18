@@ -4,7 +4,7 @@ This file provides guidance to Codex (claude.ai/code) when working with code in 
 
 ## Project overview
 
-"MindHelper" (`com.morozione.psychologyhelper`) — a Kotlin Multiplatform / Compose Multiplatform mental-wellness
+"Psychology Helper" (`com.morozione.psychologyhelper`) — a Kotlin Multiplatform / Compose Multiplatform mental-wellness
 app targeting **Android** and **iOS**. Features: email/password auth, daily mood tracking, journaling, an
 AI chat assistant (Gemini) with mood-aware context, breathing exercises, and a profile/insights dashboard.
 Backend is Firebase (Auth, Firestore, Storage) via the GitLive KMP wrappers.
