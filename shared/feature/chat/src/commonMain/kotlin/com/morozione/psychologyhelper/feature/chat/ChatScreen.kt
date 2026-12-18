@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,7 +51,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.koin.koinScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
+import org.koin.core.parameter.parametersOf
 import com.morozione.psychologyhelper.domain.entity.ChatMessage
 import com.morozione.psychologyhelper.ui.component.ErrorContent
 import com.morozione.psychologyhelper.ui.component.LoadingContent
@@ -58,18 +65,36 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-class ChatScreen : Screen {
+/**
+ * Opens the assistant chat. Passing a checkpoint starts the next conversation around that topic,
+ * which is how "work on it later" from the checkpoints list and the daily plan reaches the chat.
+ */
+class ChatScreen(
+    private val focusCheckpointId: String? = null,
+    private val focusTitle: String? = null
+) : Screen {
+
+    override val key: ScreenKey = uniqueScreenKey
+
     @Composable
     override fun Content() {
-        ChatScreenContent()
+        val focus = if (focusCheckpointId != null && focusTitle != null) {
+            ChatFocus(focusCheckpointId, focusTitle)
+        } else {
+            null
+        }
+        ChatScreenContent(focus)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Screen.ChatScreenContent() {
-    val screenModel = koinScreenModel<ChatScreenModel>()
+fun Screen.ChatScreenContent(focus: ChatFocus? = null) {
+    val screenModel = koinScreenModel<ChatScreenModel>(
+        parameters = focus?.let { { parametersOf(it) } }
+    )
     val state by screenModel.state.collectAsState()
+    val navigator = LocalNavigator.currentOrThrow
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -81,7 +106,7 @@ fun Screen.ChatScreenContent() {
                         listState.animateScrollToItem(state.messages.size - 1)
                     }
                 }
-                is ChatEffect.ShowError -> {
+                is ChatEffect.ShowMessage -> {
                     snackbarHostState.showSnackbar(effect.message)
                 }
             }
@@ -115,30 +140,74 @@ fun Screen.ChatScreenContent() {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { screenModel.onIntent(ChatIntent.ClearHistory) }) {
+                    IconButton(onClick = { navigator.push(CheckpointsScreen()) }) {
                         Icon(
-                            imageVector = Icons.Filled.Delete,
-                            contentDescription = "Clear history",
+                            imageVector = Icons.Filled.Flag,
+                            contentDescription = "Checkpoints",
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+                    if (state.session != null) {
+                        IconButton(onClick = { screenModel.onIntent(ChatIntent.DiscardSession) }) {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = "Discard conversation",
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = { screenModel.onIntent(ChatIntent.FinishSession) },
+                        enabled = state.canFinish
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Done,
+                            contentDescription = "Finish conversation",
+                            tint = if (state.canFinish) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            }
                         )
                     }
                 }
             )
         },
         bottomBar = {
-            ChatInputBar(
-                text = state.inputText,
-                onTextChange = { screenModel.onIntent(ChatIntent.UpdateInput(it)) },
-                onSend = { screenModel.onIntent(ChatIntent.SendMessage) },
-                isSending = state.isSending,
-                modifier = Modifier.imePadding()
-            )
+            if (state.outcome == null) {
+                ChatInputBar(
+                    text = state.inputText,
+                    onTextChange = { screenModel.onIntent(ChatIntent.UpdateInput(it)) },
+                    onSend = { screenModel.onIntent(ChatIntent.SendMessage) },
+                    isSending = state.isSending || state.isFinishing,
+                    modifier = Modifier.imePadding()
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
+        val outcome = state.outcome
         when {
             state.isLoading -> LoadingContent()
-            state.error != null && state.messages.isEmpty() -> ErrorContent(
+            state.isFinishing -> Column(
+                modifier = Modifier.fillMaxSize().padding(paddingValues),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                LoadingContent(modifier = Modifier.height(Dimens.space5xl))
+                Text(
+                    text = "Reviewing your conversation…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            }
+            outcome != null -> SessionOutcomeContent(
+                outcome = outcome,
+                onStartNew = { screenModel.onIntent(ChatIntent.StartNewSession) },
+                onOpenCheckpoints = { navigator.push(CheckpointsScreen()) },
+                modifier = Modifier.padding(paddingValues)
+            )
+            state.error != null && state.messages.isEmpty() && state.userId.isBlank() -> ErrorContent(
                 message = state.error!!,
                 onRetry = { screenModel.onIntent(ChatIntent.Retry) }
             )
@@ -154,7 +223,7 @@ fun Screen.ChatScreenContent() {
                     if (state.messages.isEmpty() && !state.isLoading) {
                         item {
                             Spacer(Modifier.height(Dimens.space3xl))
-                            GreetingBubble()
+                            GreetingBubble(focusTitle = state.focus?.title ?: state.session?.focusTitle)
                         }
                     } else {
                         items(state.messages, key = { it.id }) { message ->
@@ -174,7 +243,7 @@ fun Screen.ChatScreenContent() {
 }
 
 @Composable
-private fun GreetingBubble() {
+private fun GreetingBubble(focusTitle: String?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Start,
@@ -197,7 +266,11 @@ private fun GreetingBubble() {
                     .padding(horizontal = Dimens.spaceMd, vertical = Dimens.spaceSm)
             ) {
                 Text(
-                    text = "Hi! I'm your psychology assistant. How are you feeling today?",
+                    text = if (focusTitle != null) {
+                        "Let's work on \"$focusTitle\". How is it going with that?"
+                    } else {
+                        "Hi! I'm your psychology assistant. How are you feeling today?"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

@@ -39,6 +39,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+data class BreathingStep(
+    val phase: BreathingPhase,
+    val durationSeconds: Int
+)
+
 data class BreathingState(
     val phase: BreathingPhase = BreathingPhase.INHALE,
     val secondsRemaining: Int = BreathingPhase.INHALE.durationSeconds,
@@ -51,6 +56,22 @@ class BreathingExerciseScreenModel : ScreenModel {
     val state: StateFlow<BreathingState> = _state.asStateFlow()
 
     private var job: Job? = null
+    private var steps: List<BreathingStep> = default478Steps
+
+    fun configure(title: String) {
+        val newSteps = if (title.contains("Box", ignoreCase = true)) {
+            boxBreathingSteps
+        } else {
+            default478Steps
+        }
+        if (steps != newSteps && !_state.value.isRunning) {
+            steps = newSteps
+            val first = steps.first()
+            reduce { copy(phase = first.phase, secondsRemaining = first.durationSeconds) }
+        } else {
+            steps = newSteps
+        }
+    }
 
     fun toggle() {
         if (_state.value.isRunning) stop() else start()
@@ -60,9 +81,9 @@ class BreathingExerciseScreenModel : ScreenModel {
         reduce { copy(isRunning = true) }
         job = screenModelScope.launch {
             while (isActive) {
-                BreathingPhase.entries.forEach { phase ->
-                    reduce { copy(phase = phase, secondsRemaining = phase.durationSeconds) }
-                    repeat(phase.durationSeconds) {
+                steps.forEach { step ->
+                    reduce { copy(phase = step.phase, secondsRemaining = step.durationSeconds) }
+                    repeat(step.durationSeconds) {
                         if (!isActive) return@launch
                         delay(1000)
                         reduce { copy(secondsRemaining = (_state.value.secondsRemaining - 1).coerceAtLeast(0)) }
@@ -75,7 +96,8 @@ class BreathingExerciseScreenModel : ScreenModel {
     private fun stop() {
         job?.cancel()
         job = null
-        reduce { copy(isRunning = false, phase = BreathingPhase.INHALE, secondsRemaining = BreathingPhase.INHALE.durationSeconds) }
+        val first = steps.first()
+        reduce { copy(isRunning = false, phase = first.phase, secondsRemaining = first.durationSeconds) }
     }
 
     override fun onDispose() {
@@ -86,6 +108,20 @@ class BreathingExerciseScreenModel : ScreenModel {
     private fun reduce(reducer: BreathingState.() -> BreathingState) {
         _state.update { it.reducer() }
     }
+
+    companion object {
+        val default478Steps = listOf(
+            BreathingStep(BreathingPhase.INHALE, 4),
+            BreathingStep(BreathingPhase.HOLD, 7),
+            BreathingStep(BreathingPhase.EXHALE, 8)
+        )
+        val boxBreathingSteps = listOf(
+            BreathingStep(BreathingPhase.INHALE, 4),
+            BreathingStep(BreathingPhase.HOLD, 4),
+            BreathingStep(BreathingPhase.EXHALE, 4),
+            BreathingStep(BreathingPhase.HOLD, 4)
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +131,9 @@ class BreathingExerciseScreen(private val title: String) : Screen {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = koinScreenModel<BreathingExerciseScreenModel>()
+        androidx.compose.runtime.LaunchedEffect(title) {
+            screenModel.configure(title)
+        }
         val state by screenModel.state.collectAsState()
 
         Scaffold(

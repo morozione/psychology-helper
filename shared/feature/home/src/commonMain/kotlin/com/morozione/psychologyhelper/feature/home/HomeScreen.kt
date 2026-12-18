@@ -33,7 +33,10 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.morozione.psychologyhelper.domain.entity.MoodEntry
+import com.morozione.psychologyhelper.domain.entity.PlanAction
 import com.morozione.psychologyhelper.feature.chat.ChatScreen
+import com.morozione.psychologyhelper.feature.chat.CheckpointsScreen
+import com.morozione.psychologyhelper.feature.chat.openChatFor
 import com.morozione.psychologyhelper.feature.journal.JournalScreenContent
 import com.morozione.psychologyhelper.feature.profile.ProfileScreenContent
 import com.morozione.psychologyhelper.ui.component.DailyCheckInCard
@@ -158,6 +161,33 @@ private fun HomeDashboardContent(
             Spacer(Modifier.height(Dimens.spaceXl))
         }
 
+        item {
+            DailyPlanCard(
+                plan = state.dailyPlan,
+                isLoading = state.isPlanLoading,
+                error = state.planError,
+                onToggle = { item, done -> screenModel.onIntent(HomeIntent.TogglePlanItem(item.id, done)) },
+                onAction = { item ->
+                    when (item.action) {
+                        PlanAction.BREATHING -> navigator.push(BreathingExerciseScreen("4-7-8 Breathing"))
+                        PlanAction.JOURNAL -> onTabChange(BottomTab.JOURNAL)
+                        PlanAction.CHAT -> {
+                            val checkpointId = item.checkpointId
+                            if (checkpointId != null) {
+                                navigator.openChatFor(checkpointId, item.text)
+                            } else {
+                                navigator.push(ChatScreen())
+                            }
+                        }
+                        // The mood check-in card sits just below the plan on this screen.
+                        PlanAction.MOOD, PlanAction.NONE -> Unit
+                    }
+                },
+                onRetry = { screenModel.onIntent(HomeIntent.RetryPlan) }
+            )
+            Spacer(Modifier.height(Dimens.spaceXl))
+        }
+
         if (!state.hasTodayEntry) {
             item {
                 DailyCheckInCard(
@@ -240,6 +270,28 @@ private fun HomeDashboardContent(
                         Spacer(Modifier.height(Dimens.spaceXs))
                         Text(
                             "Journal",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                PsychologyCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(Dimens.space5xl + Dimens.spaceXxl),
+                    onClick = { navigator.push(CheckpointsScreen()) }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(Dimens.spaceMd),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("🏁", style = MaterialTheme.typography.headlineMedium)
+                        Spacer(Modifier.height(Dimens.spaceXs))
+                        Text(
+                            "Checkpoints",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )

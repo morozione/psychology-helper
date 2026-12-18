@@ -12,6 +12,9 @@ two lines:
 Add a new entry at the top before opening a PR that should ship a new build — see the `release-version`
 skill.
 
+6 0.6.0
+Chat now works in sessions that are summarised into checkpoints, old messages clear themselves after 7 days, and Home shows a daily plan with checkboxes.
+
 5 0.5.0
 Pinch-to-zoom cropping when choosing a profile photo, plus tap-to-view with pinch-zoom on the profile photo itself.
 

@@ -1,19 +1,23 @@
 package com.morozione.psychologyhelper.data.repository
 
 import com.morozione.psychologyhelper.data.dto.ChatMessageDto
+import com.morozione.psychologyhelper.data.dto.ChatSessionDto
 import com.morozione.psychologyhelper.data.remote.GeminiService
 import com.morozione.psychologyhelper.domain.entity.ChatMessage
+import com.morozione.psychologyhelper.domain.entity.ChatSession
 import com.morozione.psychologyhelper.domain.repository.ChatRepository
 import com.morozione.psychologyhelper.domain.repository.MoodRepository
+import dev.gitlive.firebase.firestore.Direction
+import dev.gitlive.firebase.firestore.DocumentReference
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Instant
-import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.random.Random
+import kotlin.time.Clock
 
 class ChatRepositoryImpl(
     private val firestore: FirebaseFirestore,
@@ -24,59 +28,132 @@ class ChatRepositoryImpl(
     private fun chatCollection(userId: String) =
         firestore.collection("users").document(userId).collection("chat")
 
-    override fun getChatHistory(userId: String): Flow<List<ChatMessage>> =
-        chatCollection(userId).snapshots().map { snapshot ->
-            snapshot.documents.mapNotNull { doc ->
-                runCatching { doc.data<ChatMessageDto>().toDomain() }.getOrNull()
-            }.sortedBy { it.timestamp }
-        }
+    private fun sessionCollection(userId: String) =
+        firestore.collection("users").document(userId).collection("chatSessions")
+
+    override fun observeSessionMessages(userId: String, sessionId: String): Flow<List<ChatMessage>> =
+        chatCollection(userId)
+            .where { "sessionId" equalTo sessionId }
+            .snapshots()
+            .map { snapshot ->
+                snapshot.documents.mapNotNull { doc ->
+                    runCatching { doc.data<ChatMessageDto>().toDomain() }.getOrNull()
+                }.sortedBy { it.timestamp }
+            }
+
+    override suspend fun getSessionMessages(userId: String, sessionId: String): List<ChatMessage> =
+        chatCollection(userId)
+            .where { "sessionId" equalTo sessionId }
+            .get()
+            .documents
+            .mapNotNull { doc -> runCatching { doc.data<ChatMessageDto>().toDomain() }.getOrNull() }
+            .sortedBy { it.timestamp }
+
+    override suspend fun getActiveSession(userId: String): ChatSession? =
+        sessionCollection(userId)
+            .where { "active" equalTo true }
+            .get()
+            .documents
+            .mapNotNull { doc -> runCatching { doc.data<ChatSessionDto>().toDomain() }.getOrNull() }
+            .maxByOrNull { it.lastActivityAt }
+
+    override suspend fun getUnanalyzedFinishedSessions(userId: String): List<ChatSession> =
+        sessionCollection(userId)
+            .where { "isAnalyzed" equalTo false }
+            .get()
+            .documents
+            .mapNotNull { doc -> runCatching { doc.data<ChatSessionDto>().toDomain() }.getOrNull() }
+            .filterNot { it.isActive }
+
+    override suspend fun getRecentAnalyzedSessions(userId: String, limit: Int): List<ChatSession> =
+        sessionCollection(userId)
+            .orderBy("startedAt", Direction.DESCENDING)
+            .limit(limit * 3)
+            .get()
+            .documents
+            .mapNotNull { doc -> runCatching { doc.data<ChatSessionDto>().toDomain() }.getOrNull() }
+            .filter { it.isAnalyzed }
+            .take(limit)
+
+    override suspend fun startSession(
+        userId: String,
+        focusCheckpointId: String?,
+        focusTitle: String?
+    ): Result<ChatSession> = runCatching {
+        val now = Clock.System.now().toEpochMilliseconds()
+        val session = ChatSession(
+            id = generateId(),
+            startedAt = now,
+            lastActivityAt = now,
+            focusCheckpointId = focusCheckpointId,
+            focusTitle = focusTitle
+        )
+        sessionCollection(userId).document(session.id).set(ChatSessionDto.fromDomain(session))
+        session
+    }
+
+    override suspend fun saveSession(userId: String, session: ChatSession): Result<Unit> = runCatching {
+        sessionCollection(userId).document(session.id).set(ChatSessionDto.fromDomain(session))
+    }
+
+    override suspend fun deleteSession(userId: String, sessionId: String): Result<Unit> = runCatching {
+        val messageRefs = chatCollection(userId)
+            .where { "sessionId" equalTo sessionId }
+            .get()
+            .documents
+            .map { it.reference }
+        deleteInBatches(messageRefs + sessionCollection(userId).document(sessionId))
+    }
 
     override suspend fun sendMessage(
         userId: String,
+        session: ChatSession,
         userMessage: String,
-        history: List<ChatMessage>
+        history: List<ChatMessage>,
+        assistantContext: String
     ): Result<ChatMessage> = runCatching {
         val userTimestamp = Clock.System.now().toEpochMilliseconds()
-        val userMsgId = generateId()
         val userChatMessage = ChatMessage(
-            id = userMsgId,
+            id = generateId(),
             content = userMessage,
             isFromUser = true,
-            timestamp = userTimestamp
+            timestamp = userTimestamp,
+            sessionId = session.id
         )
+        chatCollection(userId).document(userChatMessage.id).set(ChatMessageDto.fromDomain(userChatMessage))
+        saveSession(userId, session.copy(lastActivityAt = userTimestamp)).getOrThrow()
 
-        chatCollection(userId).document(userMsgId).set(ChatMessageDto.fromDomain(userChatMessage))
-
-        val moodSummary = getMoodContext(userId)
         val systemPrompt = """
             You are a compassionate psychological assistant.
-            Context about the user: $moodSummary
+            Background about the user (use it naturally, don't recite it):
+            $assistantContext
             Be empathetic and reference their recent emotional state when relevant.
+            Keep replies focused and practical; suggest one small next step when it fits.
             Always recommend professional help for serious concerns.
         """.trimIndent()
 
-        val fullHistory = history + userChatMessage
-        val aiText = geminiService.sendMessage(fullHistory, systemPrompt).getOrThrow()
+        val aiText = geminiService.sendMessage(history + userChatMessage, systemPrompt).getOrThrow()
 
-        val aiTimestamp = Clock.System.now().toEpochMilliseconds()
-        val aiMsgId = generateId()
         val aiChatMessage = ChatMessage(
-            id = aiMsgId,
+            id = generateId(),
             content = aiText,
             isFromUser = false,
-            timestamp = aiTimestamp
+            timestamp = Clock.System.now().toEpochMilliseconds(),
+            sessionId = session.id
         )
-
-        chatCollection(userId).document(aiMsgId).set(ChatMessageDto.fromDomain(aiChatMessage))
-
+        chatCollection(userId).document(aiChatMessage.id).set(ChatMessageDto.fromDomain(aiChatMessage))
         aiChatMessage
     }
 
-    override suspend fun clearHistory(userId: String): Result<Unit> = runCatching {
-        val snapshot = chatCollection(userId).get()
-        snapshot.documents.forEach { doc ->
-            chatCollection(userId).document(doc.id).delete()
-        }
+    override suspend fun purgeExpiredMessages(userId: String, nowMillis: Long): Result<Int> = runCatching {
+        val cutoff = nowMillis - ChatSession.MESSAGE_RETENTION_MS
+        val expired = chatCollection(userId)
+            .where { "timestamp" lessThan cutoff }
+            .get()
+            .documents
+            .map { it.reference }
+        deleteInBatches(expired)
+        expired.size
     }
 
     override suspend fun getMoodContext(userId: String): String {
@@ -98,7 +175,19 @@ class ChatRepositoryImpl(
     override suspend fun generateInsight(prompt: String): Result<String> =
         geminiService.generateInsight(prompt)
 
+    private suspend fun deleteInBatches(refs: List<DocumentReference>) {
+        refs.chunked(MAX_BATCH_WRITES).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { batch.delete(it) }
+            batch.commit()
+        }
+    }
+
     private fun generateId(): String = buildString {
         repeat(20) { append(Random.nextInt(16).toString(16)) }
+    }
+
+    private companion object {
+        const val MAX_BATCH_WRITES = 500
     }
 }
