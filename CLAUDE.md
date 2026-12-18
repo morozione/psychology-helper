@@ -77,6 +77,12 @@ A session ends via the ✓ button or after 30 min of inactivity (checked by `Res
 - Firestore → TTL policies → add collection group `chat`, field `expireAt`. Until it's enabled, `ChatRepository.purgeExpiredMessages` still deletes old messages client-side whenever the chat opens.
 - Queries filter on a single field (`sessionId`, `active`, `isAnalyzed`, `status`, `timestamp`) and sort client-side, so no composite indexes are needed.
 
+## Localization (English + Ukrainian)
+
+UI strings live in Compose Multiplatform resources per module: `src/commonMain/composeResources/values/strings.xml` (English, default) and `values-uk/strings.xml` (Ukrainian) — keep their keys identical. Each module sets `compose.resources { packageOfResClass = "com.morozione.psychologyhelper.<module>.resources" }`; `core:ui`'s `Res` is public and holds shared strings (mood labels via `Mood.localizedLabel()`/`labelRes`, breathing phases). Composables use `stringResource`/`pluralStringResource` (Ukrainian plurals need one/few/many/other); ScreenModels use the suspend `getString` — outside `reduce {}`, whose lambda isn't suspend. Domain enums keep English `label`s because those go into AI prompts.
+
+The app follows the device language (Android 13+ per-app language via `res/xml/locales_config.xml`; iOS via `CFBundleLocalizations` in `Info.plist` — a language missing there is never reported to the app). `AppLanguage.current()` (domain) tells AI prompts which language to answer in, and picks the rule-based daily-plan fallback text.
+
 ## Module architecture
 
 Gradle modules (see `settings.gradle.kts`):

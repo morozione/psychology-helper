@@ -26,10 +26,18 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.breathing_back
+import com.morozione.psychologyhelper.feature.home.resources.breathing_seconds
+import com.morozione.psychologyhelper.feature.home.resources.breathing_start
+import com.morozione.psychologyhelper.feature.home.resources.breathing_stop
+import com.morozione.psychologyhelper.feature.home.resources.tools_box_breathing_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_breathing_478_title
 import com.morozione.psychologyhelper.ui.component.BreathingCircle
 import com.morozione.psychologyhelper.ui.component.BreathingPhase
 import com.morozione.psychologyhelper.ui.component.PsychologyButton
 import com.morozione.psychologyhelper.ui.theme.Dimens
+import com.morozione.psychologyhelper.ui.util.localizedInstruction
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +46,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+// Stable identifier for a breathing exercise; the displayed title is localized separately.
+enum class BreathingExercise(val titleRes: StringResource) {
+    FOUR_SEVEN_EIGHT(Res.string.tools_breathing_478_title),
+    BOX(Res.string.tools_box_breathing_title)
+}
 
 data class BreathingStep(
     val phase: BreathingPhase,
@@ -58,11 +74,10 @@ class BreathingExerciseScreenModel : ScreenModel {
     private var job: Job? = null
     private var steps: List<BreathingStep> = default478Steps
 
-    fun configure(title: String) {
-        val newSteps = if (title.contains("Box", ignoreCase = true)) {
-            boxBreathingSteps
-        } else {
-            default478Steps
+    fun configure(exercise: BreathingExercise) {
+        val newSteps = when (exercise) {
+            BreathingExercise.BOX -> boxBreathingSteps
+            BreathingExercise.FOUR_SEVEN_EIGHT -> default478Steps
         }
         if (steps != newSteps && !_state.value.isRunning) {
             steps = newSteps
@@ -125,24 +140,24 @@ class BreathingExerciseScreenModel : ScreenModel {
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-class BreathingExerciseScreen(private val title: String) : Screen {
+class BreathingExerciseScreen(private val exercise: BreathingExercise) : Screen {
 
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = koinScreenModel<BreathingExerciseScreenModel>()
-        androidx.compose.runtime.LaunchedEffect(title) {
-            screenModel.configure(title)
+        androidx.compose.runtime.LaunchedEffect(exercise) {
+            screenModel.configure(exercise)
         }
         val state by screenModel.state.collectAsState()
 
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(title) },
+                    title = { Text(stringResource(exercise.titleRes)) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(Res.string.breathing_back))
                         }
                     }
                 )
@@ -164,7 +179,7 @@ class BreathingExerciseScreen(private val title: String) : Screen {
                 Spacer(Modifier.height(Dimens.space3xl))
 
                 Text(
-                    text = "${state.secondsRemaining}s",
+                    text = stringResource(Res.string.breathing_seconds, state.secondsRemaining),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -172,7 +187,7 @@ class BreathingExerciseScreen(private val title: String) : Screen {
                 Spacer(Modifier.height(Dimens.spaceLg))
 
                 Text(
-                    text = state.phase.instruction,
+                    text = state.phase.localizedInstruction(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
@@ -180,7 +195,7 @@ class BreathingExerciseScreen(private val title: String) : Screen {
                 Spacer(Modifier.height(Dimens.space4xl))
 
                 PsychologyButton(
-                    text = if (state.isRunning) "Stop" else "Start",
+                    text = if (state.isRunning) stringResource(Res.string.breathing_stop) else stringResource(Res.string.breathing_start),
                     onClick = { screenModel.toggle() }
                 )
             }

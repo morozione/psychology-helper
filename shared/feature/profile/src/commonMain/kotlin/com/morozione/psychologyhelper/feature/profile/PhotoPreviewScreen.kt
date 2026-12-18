@@ -49,6 +49,14 @@ import com.morozione.psychologyhelper.ui.util.toJpegByteArray
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
+import com.morozione.psychologyhelper.feature.profile.resources.Res
+import com.morozione.psychologyhelper.feature.profile.resources.photo_preview_choose_another
+import com.morozione.psychologyhelper.feature.profile.resources.photo_preview_hint
+import com.morozione.psychologyhelper.feature.profile.resources.photo_preview_selected_photo
+import com.morozione.psychologyhelper.feature.profile.resources.photo_preview_title
+import com.morozione.psychologyhelper.feature.profile.resources.photo_preview_use_photo
+import com.morozione.psychologyhelper.feature.profile.resources.profile_back
+import org.jetbrains.compose.resources.stringResource
 
 private const val MIN_SCALE = 1f
 private const val MAX_SCALE = 5f
@@ -77,10 +85,10 @@ class PhotoPreviewScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Preview Photo") },
+                    title = { Text(stringResource(Res.string.photo_preview_title)) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(Res.string.profile_back))
                         }
                     }
                 )
@@ -113,7 +121,7 @@ class PhotoPreviewScreen(
                 ) {
                     Image(
                         bitmap = imageBitmap,
-                        contentDescription = "Selected photo",
+                        contentDescription = stringResource(Res.string.photo_preview_selected_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
@@ -127,14 +135,14 @@ class PhotoPreviewScreen(
                 }
                 Spacer(Modifier.height(Dimens.spaceLg))
                 Text(
-                    text = "Pinch to zoom, drag to reposition",
+                    text = stringResource(Res.string.photo_preview_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.weight(1f))
                 PsychologyButton(
-                    text = "Use Photo",
+                    text = stringResource(Res.string.photo_preview_use_photo),
                     onClick = {
                         scope.launch {
                             val cropped = graphicsLayer.toImageBitmap()
@@ -146,7 +154,7 @@ class PhotoPreviewScreen(
                 )
                 Spacer(Modifier.height(Dimens.spaceSm))
                 PsychologyOutlinedButton(
-                    text = "Choose a different photo",
+                    text = stringResource(Res.string.photo_preview_choose_another),
                     onClick = { navigator.pop() },
                     modifier = Modifier.fillMaxWidth()
                 )

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -19,8 +20,21 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.morozione.psychologyhelper.domain.entity.DailyPlan
 import com.morozione.psychologyhelper.domain.entity.DailyPlanItem
 import com.morozione.psychologyhelper.domain.entity.PlanAction
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.plan_action_log
+import com.morozione.psychologyhelper.feature.home.resources.plan_action_start
+import com.morozione.psychologyhelper.feature.home.resources.plan_action_talk
+import com.morozione.psychologyhelper.feature.home.resources.plan_action_write
+import com.morozione.psychologyhelper.feature.home.resources.plan_all_done
+import com.morozione.psychologyhelper.feature.home.resources.plan_error
+import com.morozione.psychologyhelper.feature.home.resources.plan_loading
+import com.morozione.psychologyhelper.feature.home.resources.plan_progress
+import com.morozione.psychologyhelper.feature.home.resources.plan_retry
+import com.morozione.psychologyhelper.feature.home.resources.plan_title
 import com.morozione.psychologyhelper.ui.component.PsychologyCard
 import com.morozione.psychologyhelper.ui.theme.Dimens
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DailyPlanCard(
@@ -36,13 +50,13 @@ internal fun DailyPlanCard(
         Column(modifier = Modifier.padding(Dimens.spaceLg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "📝 Today's plan",
+                    text = stringResource(Res.string.plan_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )
                 if (plan != null && plan.items.isNotEmpty()) {
                     Text(
-                        text = "${plan.completedCount}/${plan.items.size}",
+                        text = stringResource(Res.string.plan_progress, plan.completedCount, plan.items.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -55,18 +69,19 @@ internal fun DailyPlanCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     CircularProgressIndicator(modifier = Modifier.height(Dimens.iconMd))
+                    Spacer(Modifier.width(Dimens.spaceSm))
                     Text(
-                        text = "  Preparing your plan…",
+                        text = stringResource(Res.string.plan_loading),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 error != null && plan == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Couldn't prepare today's plan.",
+                        text = stringResource(Res.string.plan_error),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = onRetry) { Text("Retry") }
+                    TextButton(onClick = onRetry) { Text(stringResource(Res.string.plan_retry)) }
                 }
                 plan != null -> {
                     Spacer(Modifier.height(Dimens.spaceSm))
@@ -80,7 +95,7 @@ internal fun DailyPlanCard(
                     }
                     if (plan.items.isNotEmpty() && plan.completedCount == plan.items.size) {
                         Text(
-                            text = "🎉 All done for today. Well done!",
+                            text = stringResource(Res.string.plan_all_done),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -111,15 +126,15 @@ private fun PlanItemRow(
             modifier = Modifier.weight(1f)
         )
         actionLabel(item.action)?.takeIf { !item.isDone }?.let { label ->
-            TextButton(onClick = { onAction(item) }) { Text(label) }
+            TextButton(onClick = { onAction(item) }) { Text(stringResource(label)) }
         }
     }
 }
 
-private fun actionLabel(action: PlanAction): String? = when (action) {
-    PlanAction.BREATHING -> "Start"
-    PlanAction.JOURNAL -> "Write"
-    PlanAction.CHAT -> "Talk"
-    PlanAction.MOOD -> "Log"
+private fun actionLabel(action: PlanAction): StringResource? = when (action) {
+    PlanAction.BREATHING -> Res.string.plan_action_start
+    PlanAction.JOURNAL -> Res.string.plan_action_write
+    PlanAction.CHAT -> Res.string.plan_action_talk
+    PlanAction.MOOD -> Res.string.plan_action_log
     PlanAction.NONE -> null
 }

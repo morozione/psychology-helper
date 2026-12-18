@@ -48,6 +48,18 @@ import com.morozione.psychologyhelper.ui.component.PsychologyButton
 import com.morozione.psychologyhelper.ui.component.PsychologyTextField
 import com.morozione.psychologyhelper.ui.theme.Dimens
 import com.morozione.psychologyhelper.ui.util.rememberGoogleSignInLauncher
+import com.morozione.psychologyhelper.feature.auth.resources.Res
+import com.morozione.psychologyhelper.feature.auth.resources.auth_email_label
+import com.morozione.psychologyhelper.feature.auth.resources.auth_email_placeholder
+import com.morozione.psychologyhelper.feature.auth.resources.auth_hide_password
+import com.morozione.psychologyhelper.feature.auth.resources.auth_password_label
+import com.morozione.psychologyhelper.feature.auth.resources.auth_show_password
+import com.morozione.psychologyhelper.feature.auth.resources.login_continue_with_google
+import com.morozione.psychologyhelper.feature.auth.resources.login_no_account_register
+import com.morozione.psychologyhelper.feature.auth.resources.login_or
+import com.morozione.psychologyhelper.feature.auth.resources.login_sign_in
+import com.morozione.psychologyhelper.feature.auth.resources.login_tagline
+import org.jetbrains.compose.resources.stringResource
 
 class LoginScreen : Screen {
 
@@ -95,7 +107,7 @@ class LoginScreen : Screen {
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Your mental wellness companion",
+                        text = stringResource(Res.string.login_tagline),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                         textAlign = TextAlign.Center
@@ -105,8 +117,8 @@ class LoginScreen : Screen {
                     PsychologyTextField(
                         value = state.email,
                         onValueChange = { screenModel.onIntent(LoginIntent.UpdateEmail(it)) },
-                        label = "Email",
-                        placeholder = "your@email.com",
+                        label = stringResource(Res.string.auth_email_label),
+                        placeholder = stringResource(Res.string.auth_email_placeholder),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                     )
                     Spacer(Modifier.height(Dimens.spaceLg))
@@ -114,7 +126,7 @@ class LoginScreen : Screen {
                     PsychologyTextField(
                         value = state.password,
                         onValueChange = { screenModel.onIntent(LoginIntent.UpdatePassword(it)) },
-                        label = "Password",
+                        label = stringResource(Res.string.auth_password_label),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         visualTransformation = if (passwordVisible) VisualTransformation.None
                         else PasswordVisualTransformation(),
@@ -123,7 +135,7 @@ class LoginScreen : Screen {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Filled.Visibility
                                     else Icons.Filled.VisibilityOff,
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                                    contentDescription = if (passwordVisible) stringResource(Res.string.auth_hide_password) else stringResource(Res.string.auth_show_password)
                                 )
                             }
                         }
@@ -131,7 +143,7 @@ class LoginScreen : Screen {
                     Spacer(Modifier.height(Dimens.spaceXxl))
 
                     PsychologyButton(
-                        text = "Sign In",
+                        text = stringResource(Res.string.login_sign_in),
                         onClick = { screenModel.onIntent(LoginIntent.Submit) },
                         isLoading = state.isLoading
                     )
@@ -143,7 +155,7 @@ class LoginScreen : Screen {
                     ) {
                         HorizontalDivider(modifier = Modifier.weight(1f))
                         Text(
-                            text = "  or  ",
+                            text = "  ${stringResource(Res.string.login_or)}  ",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                         )
@@ -158,7 +170,7 @@ class LoginScreen : Screen {
                             .fillMaxWidth()
                             .height(52.dp)
                     ) {
-                        Text(text = "Continue with Google")
+                        Text(text = stringResource(Res.string.login_continue_with_google))
                     }
                     Spacer(Modifier.height(Dimens.spaceMd))
 
@@ -167,7 +179,7 @@ class LoginScreen : Screen {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Don't have an account? Register",
+                            text = stringResource(Res.string.login_no_account_register),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )

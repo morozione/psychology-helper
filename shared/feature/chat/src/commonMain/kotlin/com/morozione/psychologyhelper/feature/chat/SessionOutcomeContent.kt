@@ -1,5 +1,14 @@
 package com.morozione.psychologyhelper.feature.chat
 
+import com.morozione.psychologyhelper.feature.chat.resources.Res
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_new_checkpoints
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_open_checkpoints
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_start_new
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_summary_fallback
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_summary_title
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_support_body
+import com.morozione.psychologyhelper.feature.chat.resources.outcome_support_title
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,10 +45,10 @@ internal fun SessionOutcomeContent(
             .verticalScroll(rememberScrollState())
             .padding(Dimens.spaceLg)
     ) {
-        SectionTitle("Conversation summary")
+        SectionTitle(stringResource(Res.string.outcome_summary_title))
         PsychologyCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = outcome.session.summary.ifBlank { "Your conversation has been saved." },
+                text = outcome.session.summary.ifBlank { stringResource(Res.string.outcome_summary_fallback) },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(Dimens.spaceLg)
             )
@@ -52,7 +61,7 @@ internal fun SessionOutcomeContent(
 
         if (outcome.checkpoints.isNotEmpty()) {
             Spacer(Modifier.height(Dimens.spaceLg))
-            SectionTitle("New checkpoints")
+            SectionTitle(stringResource(Res.string.outcome_new_checkpoints))
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 outcome.checkpoints.forEach { CheckpointSummaryRow(it) }
             }
@@ -60,13 +69,13 @@ internal fun SessionOutcomeContent(
 
         Spacer(Modifier.height(Dimens.spaceXl))
         PsychologyButton(
-            text = "Start a new conversation",
+            text = stringResource(Res.string.outcome_start_new),
             onClick = onStartNew,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(Dimens.spaceSm))
         PsychologyOutlinedButton(
-            text = "Open checkpoints",
+            text = stringResource(Res.string.outcome_open_checkpoints),
             onClick = onOpenCheckpoints,
             modifier = Modifier.fillMaxWidth()
         )
@@ -97,12 +106,10 @@ private fun CheckpointSummaryRow(checkpoint: Checkpoint) {
 internal fun SupportCard() {
     PsychologyCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Dimens.spaceLg)) {
-            Text("💛 You don't have to handle this alone", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.outcome_support_title), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(Dimens.spaceXs))
             Text(
-                text = "It sounds like you're going through something really hard. Please reach out to " +
-                    "someone you trust or a mental-health professional. If you are in immediate danger, " +
-                    "call your local emergency number right now.",
+                text = stringResource(Res.string.outcome_support_body),
                 style = MaterialTheme.typography.bodySmall
             )
         }

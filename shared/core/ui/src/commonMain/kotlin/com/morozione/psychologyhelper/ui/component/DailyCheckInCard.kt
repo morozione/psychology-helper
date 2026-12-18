@@ -1,5 +1,9 @@
 package com.morozione.psychologyhelper.ui.component
 
+import com.morozione.psychologyhelper.ui.util.localizedLabel
+import com.morozione.psychologyhelper.ui.resources.checkin_title
+import com.morozione.psychologyhelper.ui.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,7 @@ import com.morozione.psychologyhelper.ui.theme.Dimens
 fun DailyCheckInCard(onMoodSelected: (Mood) -> Unit, modifier: Modifier = Modifier) {
     PsychologyCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Dimens.spaceXxl)) {
-            Text("How are you feeling?", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.checkin_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(Dimens.spaceLg))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -38,7 +42,7 @@ fun DailyCheckInCard(onMoodSelected: (Mood) -> Unit, modifier: Modifier = Modifi
                     ) {
                         Text(mood.emoji, style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(Dimens.spaceXs))
-                        Text(mood.label, style = MaterialTheme.typography.labelSmall)
+                        Text(mood.localizedLabel(), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }

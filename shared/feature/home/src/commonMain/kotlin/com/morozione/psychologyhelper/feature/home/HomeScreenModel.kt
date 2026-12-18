@@ -12,6 +12,14 @@ import com.morozione.psychologyhelper.domain.usecase.mood.AddMoodEntryUseCase
 import com.morozione.psychologyhelper.domain.usecase.mood.GetMoodEntriesUseCase
 import com.morozione.psychologyhelper.domain.usecase.plan.GetOrCreateDailyPlanUseCase
 import com.morozione.psychologyhelper.domain.usecase.plan.SetPlanItemDoneUseCase
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.home_error_load_moods
+import com.morozione.psychologyhelper.feature.home.resources.home_error_load_user
+import com.morozione.psychologyhelper.feature.home.resources.home_error_log_mood
+import com.morozione.psychologyhelper.feature.home.resources.home_error_plan
+import com.morozione.psychologyhelper.feature.home.resources.home_error_plan_update
+import kotlin.random.Random
+import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,8 +38,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
-import kotlin.random.Random
-import kotlin.time.Clock
+import org.jetbrains.compose.resources.getString
 
 data class HomeState(
     val user: User? = null,
@@ -101,7 +108,8 @@ class HomeScreenModel(
             val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
             reduce { copy(isPlanLoading = true, planError = null) }
             getOrCreateDailyPlan(userId, today, now.toEpochMilliseconds()).onFailure { e ->
-                reduce { copy(isPlanLoading = false, planError = e.message ?: "Couldn't prepare today's plan") }
+                val message = e.message ?: getString(Res.string.home_error_plan)
+                reduce { copy(isPlanLoading = false, planError = message) }
                 return@launch
             }
             dailyPlanRepository.observePlan(userId, today)
@@ -120,7 +128,7 @@ class HomeScreenModel(
         screenModelScope.launch {
             setPlanItemDone(userId, plan, itemId, isDone).onFailure { e ->
                 reduce { copy(dailyPlan = plan) }
-                _effects.emit(HomeEffect.ShowError(e.message ?: "Failed to update the plan"))
+                _effects.emit(HomeEffect.ShowError(e.message ?: getString(Res.string.home_error_plan_update)))
             }
         }
     }
@@ -130,14 +138,16 @@ class HomeScreenModel(
             getCurrentUserUseCase()
                 .filterNotNull()
                 .catch { e ->
-                    reduce { copy(isLoading = false, error = e.message ?: "Failed to load user") }
+                    val message = e.message ?: getString(Res.string.home_error_load_user)
+                    reduce { copy(isLoading = false, error = message) }
                 }
                 .collectLatest { user ->
                     reduce { copy(user = user, isLoading = false, error = null) }
                     loadPlan(user.id)
                     getMoodEntriesUseCase(user.id)
                         .catch { e ->
-                            reduce { copy(isLoading = false, error = e.message ?: "Failed to load mood entries") }
+                            val message = e.message ?: getString(Res.string.home_error_load_moods)
+                            reduce { copy(isLoading = false, error = message) }
                         }
                         .collectLatest { entries ->
                             val tz = TimeZone.currentSystemDefault()
@@ -170,7 +180,7 @@ class HomeScreenModel(
                 timestamp = Clock.System.now().toEpochMilliseconds()
             )
             addMoodEntryUseCase(entry).onFailure { e ->
-                _effects.emit(HomeEffect.ShowError(e.message ?: "Failed to log mood"))
+                _effects.emit(HomeEffect.ShowError(e.message ?: getString(Res.string.home_error_log_mood)))
             }
         }
     }

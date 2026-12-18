@@ -1,5 +1,8 @@
 package com.morozione.psychologyhelper.ui.component
 
+import com.morozione.psychologyhelper.ui.resources.exercise_duration_minutes
+import com.morozione.psychologyhelper.ui.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +59,7 @@ fun ExerciseCard(exercise: Exercise, onClick: () -> Unit, modifier: Modifier = M
                 )
             }
             Text(
-                "${exercise.durationMinutes}m",
+                stringResource(Res.string.exercise_duration_minutes, exercise.durationMinutes),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )

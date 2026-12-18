@@ -45,6 +45,21 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.morozione.psychologyhelper.ui.component.PsychologyButton
 import com.morozione.psychologyhelper.ui.component.PsychologyTextField
 import com.morozione.psychologyhelper.ui.theme.Dimens
+import com.morozione.psychologyhelper.feature.auth.resources.Res
+import com.morozione.psychologyhelper.feature.auth.resources.auth_back
+import com.morozione.psychologyhelper.feature.auth.resources.auth_email_label
+import com.morozione.psychologyhelper.feature.auth.resources.auth_email_placeholder
+import com.morozione.psychologyhelper.feature.auth.resources.auth_hide_password
+import com.morozione.psychologyhelper.feature.auth.resources.auth_password_label
+import com.morozione.psychologyhelper.feature.auth.resources.auth_show_password
+import com.morozione.psychologyhelper.feature.auth.resources.register_display_name_label
+import com.morozione.psychologyhelper.feature.auth.resources.register_display_name_placeholder
+import com.morozione.psychologyhelper.feature.auth.resources.register_have_account_sign_in
+import com.morozione.psychologyhelper.feature.auth.resources.register_heading
+import com.morozione.psychologyhelper.feature.auth.resources.register_submit
+import com.morozione.psychologyhelper.feature.auth.resources.register_subtitle
+import com.morozione.psychologyhelper.feature.auth.resources.register_title
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 class RegisterScreen : Screen {
@@ -68,10 +83,10 @@ class RegisterScreen : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Create Account") },
+                    title = { Text(stringResource(Res.string.register_title)) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(Res.string.auth_back))
                         }
                     }
                 )
@@ -93,12 +108,12 @@ class RegisterScreen : Screen {
                         .padding(horizontal = Dimens.spaceXxl, vertical = Dimens.spaceLg)
                 ) {
                     Text(
-                        text = "Join Psychology Helper",
+                        text = stringResource(Res.string.register_heading),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Start your wellness journey today",
+                        text = stringResource(Res.string.register_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
@@ -107,16 +122,16 @@ class RegisterScreen : Screen {
                     PsychologyTextField(
                         value = state.displayName,
                         onValueChange = { screenModel.onIntent(RegisterIntent.UpdateDisplayName(it)) },
-                        label = "Display Name",
-                        placeholder = "Your name"
+                        label = stringResource(Res.string.register_display_name_label),
+                        placeholder = stringResource(Res.string.register_display_name_placeholder)
                     )
                     Spacer(Modifier.height(Dimens.spaceLg))
 
                     PsychologyTextField(
                         value = state.email,
                         onValueChange = { screenModel.onIntent(RegisterIntent.UpdateEmail(it)) },
-                        label = "Email",
-                        placeholder = "your@email.com",
+                        label = stringResource(Res.string.auth_email_label),
+                        placeholder = stringResource(Res.string.auth_email_placeholder),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                     )
                     Spacer(Modifier.height(Dimens.spaceLg))
@@ -124,7 +139,7 @@ class RegisterScreen : Screen {
                     PsychologyTextField(
                         value = state.password,
                         onValueChange = { screenModel.onIntent(RegisterIntent.UpdatePassword(it)) },
-                        label = "Password",
+                        label = stringResource(Res.string.auth_password_label),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         visualTransformation = if (passwordVisible) VisualTransformation.None
                         else PasswordVisualTransformation(),
@@ -133,7 +148,7 @@ class RegisterScreen : Screen {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Filled.Visibility
                                     else Icons.Filled.VisibilityOff,
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                                    contentDescription = if (passwordVisible) stringResource(Res.string.auth_hide_password) else stringResource(Res.string.auth_show_password)
                                 )
                             }
                         }
@@ -141,7 +156,7 @@ class RegisterScreen : Screen {
                     Spacer(Modifier.height(Dimens.spaceXxl))
 
                     PsychologyButton(
-                        text = "Create Account",
+                        text = stringResource(Res.string.register_submit),
                         onClick = { screenModel.onIntent(RegisterIntent.Submit) },
                         isLoading = state.isLoading
                     )
@@ -152,7 +167,7 @@ class RegisterScreen : Screen {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Already have an account? Sign In",
+                            text = stringResource(Res.string.register_have_account_sign_in),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )

@@ -31,28 +31,39 @@ import com.morozione.psychologyhelper.ui.component.PsychologyButton
 import com.morozione.psychologyhelper.ui.theme.Dimens
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import com.morozione.psychologyhelper.feature.auth.resources.Res
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_get_started
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_next
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page1_subtitle
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page1_title
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page2_subtitle
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page2_title
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page3_subtitle
+import com.morozione.psychologyhelper.feature.auth.resources.onboarding_page3_title
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private data class OnboardingPage(
     val emoji: String,
-    val title: String,
-    val subtitle: String
+    val title: StringResource,
+    val subtitle: StringResource
 )
 
 private val pages = listOf(
     OnboardingPage(
         emoji = "🧠",
-        title = "Your mental wellness companion",
-        subtitle = "Track your mood, journal your thoughts, and get AI-powered insights."
+        title = Res.string.onboarding_page1_title,
+        subtitle = Res.string.onboarding_page1_subtitle
     ),
     OnboardingPage(
         emoji = "📊",
-        title = "Understand your patterns",
-        subtitle = "See your emotional trends over time and discover what affects your wellbeing."
+        title = Res.string.onboarding_page2_title,
+        subtitle = Res.string.onboarding_page2_subtitle
     ),
     OnboardingPage(
         emoji = "🌿",
-        title = "Tools that actually help",
-        subtitle = "Breathing exercises, grounding techniques, and a supportive AI chat."
+        title = Res.string.onboarding_page3_title,
+        subtitle = Res.string.onboarding_page3_subtitle
     )
 )
 
@@ -100,7 +111,7 @@ class OnboardingScreen : Screen {
             Spacer(Modifier.height(Dimens.spaceLg))
 
             PsychologyButton(
-                text = if (pagerState.currentPage == pages.size - 1) "Get Started" else "Next",
+                text = if (pagerState.currentPage == pages.size - 1) stringResource(Res.string.onboarding_get_started) else stringResource(Res.string.onboarding_next),
                 onClick = {
                     if (pagerState.currentPage == pages.size - 1) {
                         appPreferences.setOnboardingComplete()
@@ -130,14 +141,14 @@ private fun OnboardingPageContent(page: OnboardingPage) {
         Text(page.emoji, style = MaterialTheme.typography.displayLarge)
         Spacer(Modifier.height(Dimens.space3xl))
         Text(
-            text = page.title,
+            text = stringResource(page.title),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(Dimens.spaceLg))
         Text(
-            text = page.subtitle,
+            text = stringResource(page.subtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)

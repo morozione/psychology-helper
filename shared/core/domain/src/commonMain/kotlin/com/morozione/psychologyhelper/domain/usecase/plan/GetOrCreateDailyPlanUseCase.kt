@@ -10,6 +10,7 @@ import com.morozione.psychologyhelper.domain.repository.AssistantRepository
 import com.morozione.psychologyhelper.domain.repository.ChatRepository
 import com.morozione.psychologyhelper.domain.repository.CheckpointRepository
 import com.morozione.psychologyhelper.domain.repository.DailyPlanRepository
+import com.morozione.psychologyhelper.domain.util.AppLanguage
 
 /**
  * Returns today's plan, generating it on the first request of the day. Generation uses the AI when
@@ -65,16 +66,45 @@ class GetOrCreateDailyPlanUseCase(
         }
     }
 
+    // Plan text is stored in Firestore once per day, so it's written in the app language at generation time.
     private fun fallbackDrafts(openCheckpoints: List<Checkpoint>): List<DailyPlanItemDraft> = buildList {
+        val texts = FallbackTexts.forLanguage(AppLanguage.current())
         openCheckpoints.filter { it.type == CheckpointType.ACTION }.take(2).forEach {
-            add(DailyPlanItemDraft("Try: ${it.title}", PlanAction.NONE, it.id))
+            add(DailyPlanItemDraft(texts.tryPrefix + it.title, PlanAction.NONE, it.id))
         }
         openCheckpoints.firstOrNull { it.type == CheckpointType.TOPIC }?.let {
-            add(DailyPlanItemDraft("Talk it through in chat: ${it.title}", PlanAction.CHAT, it.id))
+            add(DailyPlanItemDraft(texts.talkPrefix + it.title, PlanAction.CHAT, it.id))
         }
-        add(DailyPlanItemDraft("Do a 4-7-8 breathing exercise", PlanAction.BREATHING, null))
-        add(DailyPlanItemDraft("Log how you feel today", PlanAction.MOOD, null))
-        add(DailyPlanItemDraft("Write three lines in your journal", PlanAction.JOURNAL, null))
+        add(DailyPlanItemDraft(texts.breathing, PlanAction.BREATHING, null))
+        add(DailyPlanItemDraft(texts.mood, PlanAction.MOOD, null))
+        add(DailyPlanItemDraft(texts.journal, PlanAction.JOURNAL, null))
+    }
+
+    private class FallbackTexts(
+        val tryPrefix: String,
+        val talkPrefix: String,
+        val breathing: String,
+        val mood: String,
+        val journal: String
+    ) {
+        companion object {
+            fun forLanguage(language: AppLanguage): FallbackTexts = when (language) {
+                AppLanguage.UKRAINIAN -> FallbackTexts(
+                    tryPrefix = "Спробувати: ",
+                    talkPrefix = "Обговорити в чаті: ",
+                    breathing = "Виконати дихальну вправу 4-7-8",
+                    mood = "Записати, як ви почуваєтеся сьогодні",
+                    journal = "Написати три рядки в щоденнику"
+                )
+                AppLanguage.ENGLISH -> FallbackTexts(
+                    tryPrefix = "Try: ",
+                    talkPrefix = "Talk it through in chat: ",
+                    breathing = "Do a 4-7-8 breathing exercise",
+                    mood = "Log how you feel today",
+                    journal = "Write three lines in your journal"
+                )
+            }
+        }
     }
 
     private companion object {

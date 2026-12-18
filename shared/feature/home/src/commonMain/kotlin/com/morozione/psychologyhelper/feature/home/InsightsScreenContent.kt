@@ -15,11 +15,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.insights_ai_insight
+import com.morozione.psychologyhelper.feature.home.resources.insights_best_mood
+import com.morozione.psychologyhelper.feature.home.resources.insights_days_count
+import com.morozione.psychologyhelper.feature.home.resources.insights_mood_stats
+import com.morozione.psychologyhelper.feature.home.resources.insights_no_value
+import com.morozione.psychologyhelper.feature.home.resources.insights_this_week
+import com.morozione.psychologyhelper.feature.home.resources.insights_total_entries
 import com.morozione.psychologyhelper.ui.component.InsightCard
 import com.morozione.psychologyhelper.ui.component.SectionTitle
 import com.morozione.psychologyhelper.ui.component.StatCard
 import com.morozione.psychologyhelper.ui.component.WeekMoodChart
 import com.morozione.psychologyhelper.ui.theme.Dimens
+import com.morozione.psychologyhelper.ui.util.localizedLabel
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Screen.InsightsScreenContent(userId: String) {
@@ -37,7 +48,7 @@ fun Screen.InsightsScreenContent(userId: String) {
     ) {
         item { Spacer(Modifier.height(Dimens.spaceXxl)) }
 
-        item { SectionTitle("This Week") }
+        item { SectionTitle(stringResource(Res.string.insights_this_week)) }
 
         item {
             WeekMoodChart(
@@ -48,7 +59,7 @@ fun Screen.InsightsScreenContent(userId: String) {
 
         item { Spacer(Modifier.height(Dimens.spaceLg)) }
 
-        item { SectionTitle("AI Insight") }
+        item { SectionTitle(stringResource(Res.string.insights_ai_insight)) }
 
         item {
             InsightCard(
@@ -59,7 +70,7 @@ fun Screen.InsightsScreenContent(userId: String) {
 
         item { Spacer(Modifier.height(Dimens.spaceLg)) }
 
-        item { SectionTitle("Mood Stats") }
+        item { SectionTitle(stringResource(Res.string.insights_mood_stats)) }
 
         item {
             Row(
@@ -67,20 +78,20 @@ fun Screen.InsightsScreenContent(userId: String) {
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
             ) {
                 StatCard(
-                    label = "Total Entries",
+                    label = stringResource(Res.string.insights_total_entries),
                     value = state.totalEntries.toString(),
                     emoji = "📝",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    label = "Best Mood",
-                    value = state.bestMoodLabel,
+                    label = stringResource(Res.string.insights_best_mood),
+                    value = state.bestMood?.localizedLabel() ?: stringResource(Res.string.insights_no_value),
                     emoji = "😄",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    label = "This Week",
-                    value = "${state.weekEntries.size} days",
+                    label = stringResource(Res.string.insights_this_week),
+                    value = pluralStringResource(Res.plurals.insights_days_count, state.weekEntries.size, state.weekEntries.size),
                     emoji = "📅",
                     modifier = Modifier.weight(1f)
                 )

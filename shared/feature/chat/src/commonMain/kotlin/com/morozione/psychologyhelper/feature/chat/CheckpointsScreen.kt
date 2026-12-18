@@ -1,5 +1,19 @@
 package com.morozione.psychologyhelper.feature.chat
 
+import com.morozione.psychologyhelper.feature.chat.resources.Res
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_back_cd
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_completed_section
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_discuss
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_dismiss
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_done
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_empty_description
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_empty_title
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_nothing_open
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_open_section
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_reopen
+import com.morozione.psychologyhelper.feature.chat.resources.checkpoints_title
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,10 +89,10 @@ class CheckpointsScreen : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Checkpoints", style = MaterialTheme.typography.titleMedium) },
+                    title = { Text(stringResource(Res.string.checkpoints_title), style = MaterialTheme.typography.titleMedium) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.checkpoints_back_cd))
                         }
                     }
                 )
@@ -93,8 +107,8 @@ class CheckpointsScreen : Screen {
                 )
                 state.open.isEmpty() && state.resolved.isEmpty() -> EmptyState(
                     icon = "🏁",
-                    message = "No checkpoints yet",
-                    description = "Finish a conversation in the chat and the key points will appear here.",
+                    message = stringResource(Res.string.checkpoints_empty_title),
+                    description = stringResource(Res.string.checkpoints_empty_description),
                     modifier = Modifier.padding(paddingValues)
                 )
                 else -> LazyColumn(
@@ -104,11 +118,11 @@ class CheckpointsScreen : Screen {
                         .padding(horizontal = Dimens.spaceLg),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
                 ) {
-                    item { SectionTitle("Open (${state.open.size})") }
+                    item { SectionTitle(pluralStringResource(Res.plurals.checkpoints_open_section, state.open.size, state.open.size)) }
                     if (state.open.isEmpty()) {
                         item {
                             Text(
-                                text = "Nothing open — nice work.",
+                                text = stringResource(Res.string.checkpoints_nothing_open),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
@@ -129,7 +143,7 @@ class CheckpointsScreen : Screen {
                     if (state.resolved.isNotEmpty()) {
                         item {
                             Spacer(Modifier.height(Dimens.spaceMd))
-                            SectionTitle("Completed")
+                            SectionTitle(stringResource(Res.string.checkpoints_completed_section))
                         }
                         items(state.resolved, key = { it.id }) { checkpoint ->
                             ResolvedCheckpointCard(
@@ -162,7 +176,7 @@ private fun OpenCheckpointCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(checkpoint.title, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = checkpoint.type.label,
+                        text = stringResource(checkpoint.type.labelRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -180,9 +194,9 @@ private fun OpenCheckpointCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) { Text("Dismiss") }
-                TextButton(onClick = onDone) { Text("Done") }
-                TextButton(onClick = onDiscuss) { Text("Discuss") }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.checkpoints_dismiss)) }
+                TextButton(onClick = onDone) { Text(stringResource(Res.string.checkpoints_done)) }
+                TextButton(onClick = onDiscuss) { Text(stringResource(Res.string.checkpoints_discuss)) }
             }
         }
     }
@@ -207,7 +221,7 @@ private fun ResolvedCheckpointCard(checkpoint: Checkpoint, onReopen: () -> Unit)
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onReopen) { Text("Reopen") }
+            TextButton(onClick = onReopen) { Text(stringResource(Res.string.checkpoints_reopen)) }
         }
     }
 }

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Нижня навігація -->
+    <string name="tab_home">Головна</string>
+    <string name="tab_insights">Аналітика</string>
+    <string name="tab_tools">Інструменти</string>
+    <string name="tab_journal">Щоденник</string>
+    <string name="tab_profile">Профіль</string>
+
+    <!-- Головний екран -->
+    <string name="home_greeting_morning">Доброго ранку</string>
+    <string name="home_greeting_afternoon">Добрий день</string>
+    <string name="home_greeting_evening">Добрий вечір</string>
+    <string name="home_greeting_with_name">%1$s, %2$s</string>
+    <string name="home_todays_mood">Настрій сьогодні</string>
+    <string name="home_quick_actions">Швидкі дії</string>
+    <string name="home_action_chat">Чат</string>
+    <string name="home_action_journal">Щоденник</string>
+    <string name="home_action_checkpoints">Чекпоінти</string>
+    <string name="home_recent_moods">Останні записи настрою</string>
+    <string name="home_empty_moods_title">Записів настрою ще немає</string>
+    <string name="home_empty_moods_description">Відстежуйте свій настрій, щоб помічати закономірності</string>
+    <string name="home_error_plan">Не вдалося скласти план на сьогодні</string>
+    <string name="home_error_plan_update">Не вдалося оновити план</string>
+    <string name="home_error_load_user">Не вдалося завантажити профіль</string>
+    <string name="home_error_load_moods">Не вдалося завантажити записи настрою</string>
+    <string name="home_error_log_mood">Не вдалося зберегти настрій</string>
+
+    <!-- Картка плану на день -->
+    <string name="plan_title">📝 План на сьогодні</string>
+    <string name="plan_progress">%1$d/%2$d</string>
+    <string name="plan_loading">Складаємо ваш план…</string>
+    <string name="plan_error">Не вдалося скласти план на сьогодні.</string>
+    <string name="plan_retry">Повторити</string>
+    <string name="plan_all_done">🎉 На сьогодні все. Ви молодець!</string>
+    <string name="plan_action_start">Почати</string>
+    <string name="plan_action_write">Написати</string>
+    <string name="plan_action_talk">Поговорити</string>
+    <string name="plan_action_log">Відмітити</string>
+
+    <!-- Аналітика -->
+    <string name="insights_this_week">Цей тиждень</string>
+    <string name="insights_ai_insight">Порада від ШІ</string>
+    <string name="insights_mood_stats">Статистика настрою</string>
+    <string name="insights_total_entries">Усього записів</string>
+    <string name="insights_best_mood">Найкращий настрій</string>
+    <string name="insights_no_value">–</string>
+    <plurals name="insights_days_count">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="insights_fallback">
+        <item quantity="one">Цього тижня ви зробили %1$d запис настрою, і найяскравіше вирізнявся настрій «%2$s». Відмічайте свій стан щодня — так ви краще пізнаватимете себе.</item>
+        <item quantity="few">Цього тижня ви зробили %1$d записи настрою, і найяскравіше вирізнявся настрій «%2$s». Відмічайте свій стан щодня — так ви краще пізнаватимете себе.</item>
+        <item quantity="many">Цього тижня ви зробили %1$d записів настрою, і найяскравіше вирізнявся настрій «%2$s». Відмічайте свій стан щодня — так ви краще пізнаватимете себе.</item>
+        <item quantity="other">Цього тижня ви зробили %1$d запису настрою, і найяскравіше вирізнявся настрій «%2$s». Відмічайте свій стан щодня — так ви краще пізнаватимете себе.</item>
+    </plurals>
+
+    <!-- Інструменти -->
+    <string name="tools_title">Вправи та інструменти</string>
+    <string name="tools_breathing_478_title">Дихання 4-7-8</string>
+    <string name="tools_breathing_478_description">Швидко знімає тривогу</string>
+    <string name="tools_box_breathing_title">Квадратне дихання</string>
+    <string name="tools_box_breathing_description">Врівноважує нервову систему</string>
+    <string name="tools_grounding_title">Заземлення 5-4-3-2-1</string>
+    <string name="tools_grounding_description">Повертає увагу в теперішній момент</string>
+    <string name="tools_body_scan_title">Сканування тіла</string>
+    <string name="tools_body_scan_description">Знімає напругу від голови до п’ят</string>
+    <string name="tools_gratitude_title">Список вдячності</string>
+    <string name="tools_gratitude_description">Допомагає помічати хороше</string>
+    <string name="tools_dialog_title">%1$s %2$s</string>
+    <plurals name="tools_dialog_body">
+        <item quantity="one">%2$s\n\nПриділіть цій техніці %1$d хвилину. Знайдіть тихе місце, заплющте очі й виконуйте вправу у власному темпі.</item>
+        <item quantity="few">%2$s\n\nПриділіть цій техніці %1$d хвилини. Знайдіть тихе місце, заплющте очі й виконуйте вправу у власному темпі.</item>
+        <item quantity="many">%2$s\n\nПриділіть цій техніці %1$d хвилин. Знайдіть тихе місце, заплющте очі й виконуйте вправу у власному темпі.</item>
+        <item quantity="other">%2$s\n\nПриділіть цій техніці %1$d хвилини. Знайдіть тихе місце, заплющте очі й виконуйте вправу у власному темпі.</item>
+    </plurals>
+    <string name="tools_dialog_ok">Зрозуміло</string>
+
+    <!-- Екран дихальної вправи -->
+    <string name="breathing_back">Назад</string>
+    <string name="breathing_seconds">%1$d с</string>
+    <string name="breathing_start">Почати</string>
+    <string name="breathing_stop">Зупинити</string>
+</resources>

@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
             implementation(libs.voyager.navigator)
             implementation(libs.voyager.screenmodel)
             implementation(libs.voyager.koin)
@@ -34,6 +35,10 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.morozione.psychologyhelper.feature.journal.resources"
 }
 
 android {

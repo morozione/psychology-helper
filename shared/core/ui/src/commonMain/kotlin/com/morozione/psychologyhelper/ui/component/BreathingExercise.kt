@@ -1,5 +1,6 @@
 package com.morozione.psychologyhelper.ui.component
 
+import com.morozione.psychologyhelper.ui.util.localizedInstruction
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -62,7 +63,7 @@ fun BreathingCircle(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = phase.instruction,
+                text = phase.localizedInstruction(),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White
             )

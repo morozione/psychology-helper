@@ -16,8 +16,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.morozione.psychologyhelper.feature.home.resources.Res
+import com.morozione.psychologyhelper.feature.home.resources.tools_body_scan_description
+import com.morozione.psychologyhelper.feature.home.resources.tools_body_scan_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_box_breathing_description
+import com.morozione.psychologyhelper.feature.home.resources.tools_box_breathing_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_breathing_478_description
+import com.morozione.psychologyhelper.feature.home.resources.tools_breathing_478_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_dialog_body
+import com.morozione.psychologyhelper.feature.home.resources.tools_dialog_ok
+import com.morozione.psychologyhelper.feature.home.resources.tools_dialog_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_gratitude_description
+import com.morozione.psychologyhelper.feature.home.resources.tools_gratitude_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_grounding_description
+import com.morozione.psychologyhelper.feature.home.resources.tools_grounding_title
+import com.morozione.psychologyhelper.feature.home.resources.tools_title
 import com.morozione.psychologyhelper.ui.component.Exercise
 import com.morozione.psychologyhelper.ui.component.ExerciseCard
 import com.morozione.psychologyhelper.ui.component.SectionTitle
@@ -27,21 +43,35 @@ import com.morozione.psychologyhelper.ui.theme.MoodGreat
 import com.morozione.psychologyhelper.ui.theme.MoodOkay
 import com.morozione.psychologyhelper.ui.theme.PrimaryGreen
 import com.morozione.psychologyhelper.ui.theme.SecondaryTeal
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
-private val breathingExercises = setOf("4-7-8 Breathing", "Box Breathing")
-
-private val exercises = listOf(
-    Exercise("4-7-8 Breathing", "Calm anxiety fast", "🫁", 5, MoodGood),
-    Exercise("Box Breathing", "Balance your nervous system", "⬜", 4, SecondaryTeal),
-    Exercise("5-4-3-2-1 Grounding", "Reconnect with the present", "🌿", 3, PrimaryGreen),
-    Exercise("Body Scan", "Release tension head to toe", "🧘", 7, MoodOkay),
-    Exercise("Gratitude List", "Shift focus to the positive", "🙏", 3, MoodGreat)
-)
+private enum class ToolExercise(
+    val titleRes: StringResource,
+    val descriptionRes: StringResource,
+    val emoji: String,
+    val durationMinutes: Int,
+    val color: Color,
+    val breathing: BreathingExercise? = null
+) {
+    BREATHING_478(
+        Res.string.tools_breathing_478_title, Res.string.tools_breathing_478_description,
+        "🫁", 5, MoodGood, BreathingExercise.FOUR_SEVEN_EIGHT
+    ),
+    BOX_BREATHING(
+        Res.string.tools_box_breathing_title, Res.string.tools_box_breathing_description,
+        "⬜", 4, SecondaryTeal, BreathingExercise.BOX
+    ),
+    GROUNDING(Res.string.tools_grounding_title, Res.string.tools_grounding_description, "🌿", 3, PrimaryGreen),
+    BODY_SCAN(Res.string.tools_body_scan_title, Res.string.tools_body_scan_description, "🧘", 7, MoodOkay),
+    GRATITUDE(Res.string.tools_gratitude_title, Res.string.tools_gratitude_description, "🙏", 3, MoodGreat)
+}
 
 @Composable
 fun ToolsScreenContent() {
     val navigator = LocalNavigator.currentOrThrow
-    var dialogExercise by remember { mutableStateOf<Exercise?>(null) }
+    var dialogExercise by remember { mutableStateOf<ToolExercise?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -49,15 +79,22 @@ fun ToolsScreenContent() {
             .padding(horizontal = Dimens.spaceLg)
     ) {
         item { Spacer(Modifier.height(Dimens.spaceXxl)) }
-        item { SectionTitle("Exercises & Tools") }
+        item { SectionTitle(stringResource(Res.string.tools_title)) }
         item { Spacer(Modifier.height(Dimens.spaceSm)) }
 
-        items(exercises) { exercise ->
+        items(ToolExercise.entries) { exercise ->
             ExerciseCard(
-                exercise = exercise,
+                exercise = Exercise(
+                    title = stringResource(exercise.titleRes),
+                    description = stringResource(exercise.descriptionRes),
+                    emoji = exercise.emoji,
+                    durationMinutes = exercise.durationMinutes,
+                    color = exercise.color
+                ),
                 onClick = {
-                    if (exercise.title in breathingExercises) {
-                        navigator.push(BreathingExerciseScreen(exercise.title))
+                    val breathing = exercise.breathing
+                    if (breathing != null) {
+                        navigator.push(BreathingExerciseScreen(breathing))
                     } else {
                         dialogExercise = exercise
                     }
@@ -72,16 +109,21 @@ fun ToolsScreenContent() {
     dialogExercise?.let { exercise ->
         AlertDialog(
             onDismissRequest = { dialogExercise = null },
-            title = { Text("${exercise.emoji} ${exercise.title}") },
+            title = { Text(stringResource(Res.string.tools_dialog_title, exercise.emoji, stringResource(exercise.titleRes))) },
             text = {
                 Text(
-                    "${exercise.description}\n\nTake ${exercise.durationMinutes} minutes to practice this technique. Find a quiet space, close your eyes, and follow the exercise at your own pace.",
+                    pluralStringResource(
+                        Res.plurals.tools_dialog_body,
+                        exercise.durationMinutes,
+                        exercise.durationMinutes,
+                        stringResource(exercise.descriptionRes)
+                    ),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
             confirmButton = {
                 TextButton(onClick = { dialogExercise = null }) {
-                    Text("Got it")
+                    Text(stringResource(Res.string.tools_dialog_ok))
                 }
             }
         )

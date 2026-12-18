@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mood_screen_title">Ваш настрій</string>
+    <string name="mood_screen_subtitle">Як ви почуваєтеся зараз?</string>
+    <string name="mood_select_title">Оберіть настрій</string>
+    <string name="mood_note_label">Додайте нотатку (необов’язково)</string>
+    <string name="mood_note_placeholder">Як минає ваш день?</string>
+    <string name="mood_save">Зберегти настрій</string>
+    <string name="mood_saved">Збережено!</string>
+    <string name="mood_past_entries">Попередні записи</string>
+    <string name="mood_empty_title">Записів настрою ще немає</string>
+    <string name="mood_empty_description">Додайте свій перший запис вище</string>
+    <string name="mood_error_select">Будь ласка, оберіть настрій</string>
+    <string name="mood_error_save_failed">Не вдалося зберегти настрій</string>
+</resources>

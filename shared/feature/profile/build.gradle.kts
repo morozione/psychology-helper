@@ -38,6 +38,10 @@ kotlin {
     }
 }
 
+compose.resources {
+    packageOfResClass = "com.morozione.psychologyhelper.feature.profile.resources"
+}
+
 android {
     namespace = "com.morozione.psychologyhelper.feature.profile"
     compileSdk = libs.versions.android.compileSdk.get().toInt()

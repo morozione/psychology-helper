@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
             implementation(libs.voyager.navigator)
             implementation(libs.voyager.screenmodel)
             implementation(libs.voyager.koin)
@@ -33,6 +34,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.morozione.psychologyhelper.feature.auth.resources"
 }
 
 android {

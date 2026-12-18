@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Chat screen -->
+    <string name="chat_title">Psychology Assistant</string>
+    <string name="chat_subtitle">Here to listen</string>
+    <string name="chat_checkpoints_cd">Checkpoints</string>
+    <string name="chat_discard_cd">Discard conversation</string>
+    <string name="chat_finish_cd">Finish conversation</string>
+    <string name="chat_reviewing">Reviewing your conversation…</string>
+    <string name="chat_greeting">Hi! I\'m your psychology assistant. How are you feeling today?</string>
+    <string name="chat_greeting_focus">Let\'s work on \"%1$s\". How is it going with that?</string>
+    <string name="chat_typing">Typing…</string>
+    <string name="chat_input_placeholder">Type a message…</string>
+    <string name="chat_send_cd">Send message</string>
+    <string name="chat_error_open">Failed to open the chat</string>
+    <string name="chat_error_load_messages">Failed to load messages</string>
+    <string name="chat_error_start">Failed to start a conversation</string>
+    <string name="chat_error_send">Failed to send message</string>
+    <string name="chat_error_delete">Failed to delete the conversation</string>
+    <string name="chat_saved_analyse_later">Conversation saved. We\'ll analyse it the next time you open the chat.</string>
+
+    <!-- Checkpoints screen -->
+    <string name="checkpoints_title">Checkpoints</string>
+    <string name="checkpoints_back_cd">Back</string>
+    <string name="checkpoints_empty_title">No checkpoints yet</string>
+    <string name="checkpoints_empty_description">Finish a conversation in the chat and the key points will appear here.</string>
+    <plurals name="checkpoints_open_section">
+        <item quantity="one">Open (%1$d)</item>
+        <item quantity="other">Open (%1$d)</item>
+    </plurals>
+    <string name="checkpoints_nothing_open">Nothing open — nice work.</string>
+    <string name="checkpoints_completed_section">Completed</string>
+    <string name="checkpoints_dismiss">Dismiss</string>
+    <string name="checkpoints_done">Done</string>
+    <string name="checkpoints_discuss">Discuss</string>
+    <string name="checkpoints_reopen">Reopen</string>
+    <string name="checkpoints_type_topic">Topic to revisit</string>
+    <string name="checkpoints_type_action">Action to try</string>
+    <string name="checkpoints_type_insight">Insight</string>
+    <string name="checkpoints_error_load">Failed to load checkpoints</string>
+    <string name="checkpoints_error_update">Failed to update checkpoint</string>
+
+    <!-- Session outcome -->
+    <string name="outcome_summary_title">Conversation summary</string>
+    <string name="outcome_summary_fallback">Your conversation has been saved.</string>
+    <string name="outcome_new_checkpoints">New checkpoints</string>
+    <string name="outcome_start_new">Start a new conversation</string>
+    <string name="outcome_open_checkpoints">Open checkpoints</string>
+    <string name="outcome_support_title">💛 You don\'t have to handle this alone</string>
+    <string name="outcome_support_body">It sounds like you\'re going through something really hard. Please reach out to someone you trust or a mental-health professional. If you are in immediate danger, call your local emergency number right now.</string>
+</resources>

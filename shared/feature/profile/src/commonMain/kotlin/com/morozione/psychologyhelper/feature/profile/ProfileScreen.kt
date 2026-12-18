@@ -43,6 +43,15 @@ import com.morozione.psychologyhelper.ui.component.PsychologyCard
 import com.morozione.psychologyhelper.ui.component.SectionTitle
 import com.morozione.psychologyhelper.ui.theme.Dimens
 import com.morozione.psychologyhelper.ui.util.rememberImagePickerLauncher
+import com.morozione.psychologyhelper.feature.profile.resources.Res
+import com.morozione.psychologyhelper.feature.profile.resources.profile_change_photo
+import com.morozione.psychologyhelper.feature.profile.resources.profile_default_name
+import com.morozione.psychologyhelper.feature.profile.resources.profile_my_stats
+import com.morozione.psychologyhelper.feature.profile.resources.profile_photo_description
+import com.morozione.psychologyhelper.feature.profile.resources.profile_sign_out
+import com.morozione.psychologyhelper.feature.profile.resources.profile_stat_journal_entries
+import com.morozione.psychologyhelper.feature.profile.resources.profile_stat_mood_entries
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Screen.ProfileScreenContent(user: User?) {
@@ -108,7 +117,7 @@ fun Screen.ProfileScreenContent(user: User?) {
                 if (state.photoUrl != null) {
                     AsyncImage(
                         model = state.photoUrl,
-                        contentDescription = "Profile photo",
+                        contentDescription = stringResource(Res.string.profile_photo_description),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
@@ -133,7 +142,7 @@ fun Screen.ProfileScreenContent(user: User?) {
                 }
             }
             PsychologyButton(
-                text = "Change photo",
+                text = stringResource(Res.string.profile_change_photo),
                 onClick = pickImage,
                 isLoading = state.isUploadingPhoto,
                 modifier = Modifier.padding(top = Dimens.spaceSm)
@@ -141,7 +150,7 @@ fun Screen.ProfileScreenContent(user: User?) {
             Spacer(Modifier.height(Dimens.spaceLg))
 
             Text(
-                text = user?.displayName ?: "User",
+                text = user?.displayName ?: stringResource(Res.string.profile_default_name),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -153,7 +162,7 @@ fun Screen.ProfileScreenContent(user: User?) {
             Spacer(Modifier.height(Dimens.space3xl))
 
             SectionTitle(
-                text = "My Stats",
+                text = stringResource(Res.string.profile_my_stats),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(Dimens.spaceSm))
@@ -163,13 +172,13 @@ fun Screen.ProfileScreenContent(user: User?) {
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
             ) {
                 StatCard(
-                    label = "Mood Entries",
+                    label = stringResource(Res.string.profile_stat_mood_entries),
                     value = state.moodEntryCount.toString(),
                     emoji = "😊",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    label = "Journal Entries",
+                    label = stringResource(Res.string.profile_stat_journal_entries),
                     value = state.journalEntryCount.toString(),
                     emoji = "📔",
                     modifier = Modifier.weight(1f)
@@ -179,7 +188,7 @@ fun Screen.ProfileScreenContent(user: User?) {
             Spacer(Modifier.height(Dimens.space4xl))
 
             PsychologyButton(
-                text = "Sign Out",
+                text = stringResource(Res.string.profile_sign_out),
                 onClick = { screenModel.onIntent(ProfileIntent.Logout) },
                 isLoading = state.isLoggingOut
             )

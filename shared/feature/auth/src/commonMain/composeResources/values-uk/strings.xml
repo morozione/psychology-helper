@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_tagline">Ваш помічник для душевного здоров’я</string>
+    <string name="login_sign_in">Увійти</string>
+    <string name="login_or">або</string>
+    <string name="login_continue_with_google">Продовжити з Google</string>
+    <string name="login_no_account_register">Ще не маєте акаунта? Зареєструйтеся</string>
+    <string name="login_error_empty_fields">Введіть електронну пошту та пароль</string>
+    <string name="login_error_failed">Не вдалося увійти</string>
+    <string name="login_error_google_failed">Не вдалося увійти через Google</string>
+    <string name="auth_email_label">Електронна пошта</string>
+    <string name="auth_email_placeholder">name@email.com</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="auth_show_password">Показати пароль</string>
+    <string name="auth_hide_password">Приховати пароль</string>
+    <string name="auth_back">Назад</string>
+    <string name="register_title">Створення акаунта</string>
+    <string name="register_heading">Приєднуйтеся до Psychology Helper</string>
+    <string name="register_subtitle">Почніть свій шлях до гармонії вже сьогодні</string>
+    <string name="register_display_name_label">Ім’я</string>
+    <string name="register_display_name_placeholder">Як до вас звертатися?</string>
+    <string name="register_submit">Створити акаунт</string>
+    <string name="register_have_account_sign_in">Уже маєте акаунт? Увійдіть</string>
+    <string name="register_error_fields_required">Заповніть, будь ласка, усі поля</string>
+    <string name="register_error_password_short">Пароль має містити щонайменше 6 символів</string>
+    <string name="register_error_failed">Не вдалося зареєструватися</string>
+    <string name="onboarding_page1_title">Ваш помічник для душевного здоров’я</string>
+    <string name="onboarding_page1_subtitle">Відстежуйте настрій, записуйте думки в щоденник і отримуйте поради від ШІ.</string>
+    <string name="onboarding_page2_title">Зрозумійте себе краще</string>
+    <string name="onboarding_page2_subtitle">Спостерігайте, як змінюється ваш емоційний стан, і дізнайтеся, що впливає на ваше самопочуття.</string>
+    <string name="onboarding_page3_title">Інструменти, які справді допомагають</string>
+    <string name="onboarding_page3_subtitle">Дихальні вправи, техніки заземлення та чат із ШІ, який завжди підтримає.</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_get_started">Почати</string>
+</resources>

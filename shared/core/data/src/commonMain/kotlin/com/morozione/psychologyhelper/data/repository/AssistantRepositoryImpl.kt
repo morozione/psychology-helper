@@ -8,6 +8,7 @@ import com.morozione.psychologyhelper.domain.entity.DailyPlanItemDraft
 import com.morozione.psychologyhelper.domain.entity.PlanAction
 import com.morozione.psychologyhelper.domain.entity.SessionAnalysis
 import com.morozione.psychologyhelper.domain.repository.AssistantRepository
+import com.morozione.psychologyhelper.domain.util.AppLanguage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -66,7 +67,7 @@ class AssistantRepositoryImpl(
             - 1 to $MAX_CHECKPOINTS checkpoints, only things that are genuinely useful to follow up on.
             - TOPIC = something worth discussing again; ACTION = a small concrete step the user could try;
               INSIGHT = a realisation worth remembering.
-            - Write in the same language the user used.
+            - Write in the language the user used; if unclear, use ${AppLanguage.current().englishName}.
 
             Conversation:
             $transcript
@@ -105,7 +106,7 @@ class AssistantRepositoryImpl(
             - action links the item to an app feature: BREATHING = breathing exercise, JOURNAL = write in the journal,
               CHAT = talk it through with the assistant, MOOD = log today's mood, NONE = done outside the app.
             - If something was left undone yesterday, you may offer a smaller version of it, without blame.
-            - Write in the same language as the checkpoints; default to English.
+            - Write every item in ${AppLanguage.current().englishName}.
 
             About the user:
             $context

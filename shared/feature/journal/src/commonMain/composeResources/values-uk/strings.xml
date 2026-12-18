@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_title">Мій щоденник</string>
+    <string name="journal_new_entry_description">Новий запис у щоденнику</string>
+    <string name="journal_empty_message">Записів у щоденнику ще немає</string>
+    <string name="journal_empty_description">Натисніть «+», щоб зробити перший запис</string>
+    <string name="journal_delete_entry_description">Видалити запис</string>
+    <string name="journal_error_load">Не вдалося завантажити записи щоденника</string>
+    <string name="journal_date_format">%1$d %2$s %3$d</string>
+    <string name="journal_entry_new_title">Новий запис</string>
+    <string name="journal_entry_edit_title">Редагування запису</string>
+    <string name="journal_entry_back">Назад</string>
+    <string name="journal_entry_title_label">Заголовок</string>
+    <string name="journal_entry_title_placeholder">Назва запису…</string>
+    <string name="journal_entry_content_label">Текст</string>
+    <string name="journal_entry_content_placeholder">Запишіть тут свої думки…</string>
+    <string name="journal_entry_save">Зберегти запис</string>
+    <string name="journal_entry_update">Оновити запис</string>
+    <string name="journal_entry_error_title_empty">Додайте заголовок</string>
+    <string name="journal_entry_error_content_empty">Запис не може бути порожнім</string>
+    <string name="journal_entry_error_save">Не вдалося зберегти запис</string>
+    <string-array name="journal_month_names">
+        <item>січня</item>
+        <item>лютого</item>
+        <item>березня</item>
+        <item>квітня</item>
+        <item>травня</item>
+        <item>червня</item>
+        <item>липня</item>
+        <item>серпня</item>
+        <item>вересня</item>
+        <item>жовтня</item>
+        <item>листопада</item>
+        <item>грудня</item>
+    </string-array>
+</resources>
